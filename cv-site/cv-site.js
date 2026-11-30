@@ -84,7 +84,9 @@
       copy.setAttribute('aria-hidden', 'true');
       $$('img', copy).forEach(function (i) { i.alt = ''; });
       track.appendChild(copy);
-      var a = track.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: 40000, iterations: Infinity });
+      var ms = +root.getAttribute('data-cv-ms') || 40000, mm = +root.getAttribute('data-cv-ms-mobile');
+      if (mm && window.innerWidth < 768) ms = mm;
+      var a = track.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: ms, iterations: Infinity });
       root.addEventListener('mouseenter', function () { a.pause(); });
       root.addEventListener('mouseleave', function () { a.play(); });
       watch(root, 0, function (v) { v ? a.play() : a.pause(); });
@@ -1478,6 +1480,28 @@
     });
   }
 
-  function init() { siteHeader(); rdvPopup(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* Mot rotatif du hero [data-cv-rot] : mots [data-cv-rot-w] superposés ; toutes les data-cv-rot ms (1000 par défaut),
+     le mot courant sort vers le haut (translateY -105 %) et le suivant monte (520 ms, cubic-bezier(.3,0,0,1)).
+     Pause hors écran ; prefers-reduced-motion : premier mot fixe. */
+  function rotator() {
+    $$('[data-cv-rot]').forEach(function (root) {
+      if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
+      var mots = $$('[data-cv-rot-w]', root), n = mots.length, i = 0, vu = true;
+      if (n < 2) return;
+      function poser() {
+        var prec = (i + n - 1) % n;
+        mots.forEach(function (m, k) {
+          m.style.transform = k === i ? 'translateY(0)' : k === prec ? 'translateY(-105%)' : 'translateY(105%)';
+          m.style.opacity = k === i ? '1' : '0';
+        });
+      }
+      poser();
+      if (REDUCE) return;
+      watch(root, 0, function (v) { vu = v; });
+      setInterval(function () { if (vu && !document.hidden) { i = (i + 1) % n; poser(); } }, +root.getAttribute('data-cv-rot') || 1000);
+    });
+  }
+
+  function init() { siteHeader(); rdvPopup(); rotator(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
