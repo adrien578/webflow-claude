@@ -1502,6 +1502,333 @@
     });
   }
 
-  function init() { siteHeader(); rdvPopup(); rotator(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* ---------- Home : section Offres [data-cv-of] ----------
+     Onglets [data-cv-of-tab] (0 Connect, 1 Protection, 2 Servicing), panneaux [data-cv-of-pan] ; onglet initial = Protection.
+     Défilement automatique toutes les 9 s quand la section est à l'écran, pause au survol du panneau, verrouillage au clic.
+     Barre de progression [data-cv-of-fill] ; barre d'onglets collée sous le header (compacte une fois collée).
+     Illustrations dessinées ici dans [data-cv-illu="connect|protection|servicing"], textes FR / EN. */
+  var OF_MS = 9000;
+  var OF_EN = {
+    'Dossiers pré-qualifiés': 'Pre-qualified deals', 'Sélection pour votre profil de risque': 'Selected for your risk profile', '210 opérations': '210 deals',
+    'Opération': 'Deal', 'Montant': 'Amount', 'Security Package': 'Security Package', 'NOUVEAU': 'NEW', 'Durée': 'Term',
+    'Demander une mise en relation': 'Request an introduction', "Demande transmise à l'équipe Covalt.": 'Request sent to the Covalt team.', 'Fermer': 'Close',
+    'Financement immobilier': 'Real estate financing', 'Restructuration': 'Restructuring', "Financement d'acquisition": 'Acquisition financing',
+    'Fiducie-sûreté': 'Security trust', 'Agent des sûretés': 'Security agent', 'Nantissement': 'Pledge', '48 mois': '48 months', '60 mois': '60 months', '72 mois': '72 months',
+    'Compte courant · FR76 •••• •••• 4821': 'Current account · FR76 •••• •••• 4821', 'Connecté': 'Connected', 'Solde en temps réel': 'Real-time balance',
+    'Synchro. il y a 2 min': 'Synced 2 min ago', 'Sous le seuil': 'Below threshold', 'Covenant : trésorerie minimale': 'Covenant: minimum cash',
+    'Appel de fonds acquéreur — Lot B12': 'Buyer capital call — Lot B12', 'Encaissement': 'Receipt', 'Facture entreprise gros œuvre': 'Structural works invoice',
+    'Fournisseur': 'Supplier', 'Virement sortant — SAS Holding Martin': 'Outgoing transfer — SAS Holding Martin', 'Non autorisé': 'Unauthorised',
+    'Bris de covenant détecté · virement non autorisé': 'Covenant breach detected · unauthorised transfer', "Réduire l'alerte": 'Minimise the alert',
+    "Ouvrir l'alerte : bris de covenant détecté": 'Open the alert: covenant breach detected', 'Équipe Covalt': 'Covalt team',
+    'Un virement non autorisé de 60 000 € vers une société liée vient de faire passer la trésorerie sous le seuil contractuel de 150 000 €. Que souhaitez-vous faire ?':
+      'An unauthorised €60,000 transfer to a related company has just taken cash below the €150,000 contractual threshold. What would you like to do?',
+    "Demander l'activation de la sûreté": 'Request enforcement of the security', "Échanger avec l'emprunteur": 'Talk to the borrower',
+    'Administration déléguée': 'Delegated administration', 'Octobre 2026 · 4 opérations': 'October 2026 · 4 deals', 'traités': 'processed',
+    'Représentation de la masse (RMO)': 'Bondholder representation', 'Émission obligataire · Élan Finance': 'Bond issue · Élan Finance',
+    'Collecte du reporting T3': 'Q3 reporting collection', 'Pivot Performance · échéance 30/10': 'Pivot Performance · due 30/10',
+    'Gestion extinctive (GEX)': 'Run-off management', 'Portefeuille Lab · 12 lignes': 'Lab portfolio · 12 lines',
+    'À INSTRUIRE': 'TO REVIEW', 'EN COURS': 'IN PROGRESS', 'TRAITÉ': 'DONE'
+  };
+  function ofT(s) { return enCours() && OF_EN[s] ? OF_EN[s] : s; }
+  function ofEur(n) {
+    var v = Math.round(Math.abs(n));
+    return enCours() ? '€' + v.toLocaleString('en-GB') : v.toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' €';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var OF_MONO = "font-family:'JetBrains Mono','SF Mono',monospace;", OF_DISP = "font-family:'Gerstner Programm',sans-serif;", OF_T3 = 'color:rgba(8,20,18,.4);', OF_T2 = 'color:rgba(8,20,18,.62);';
+  var OF_SH = 'box-shadow:0 24px 48px rgba(8,20,18,.12),0 0 0 1px rgba(8,20,18,.06);';
+  var OF_X = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  var ofStyle = false;
+  function ofCss() {
+    if (ofStyle) return; ofStyle = true;
+    var s = document.createElement('style');
+    s.textContent = '@keyframes cvFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes lpIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}'
+      + '@keyframes lpBump{0%{opacity:0;transform:scale(.9)}55%{opacity:1;transform:scale(1.035)}78%{transform:scale(.99)}100%{opacity:1;transform:scale(1)}}'
+      + '@keyframes lpLive{0%{box-shadow:0 0 0 0 rgba(36,130,107,.5)}100%{box-shadow:0 0 0 8px rgba(36,130,107,0)}}'
+      + '@keyframes lpPulse{0%{box-shadow:0 0 0 0 rgba(178,58,46,.5)}100%{box-shadow:0 0 0 10px rgba(178,58,46,0)}}'
+      + '@keyframes lpHalo{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.6);opacity:0}}'
+      + '.cv-cx-row{transition:background 300ms,box-shadow 300ms}.cv-cx-row[data-reel]{cursor:pointer}.cv-cx-row[data-reel]:hover{background:#E8F3F7!important}'
+      + '.cv-cx-btn:hover{background:#005A78!important}.cv-lp-a1:hover{background:#fff!important}.cv-lp-a2:hover{border-color:#fff!important}.cv-lp-x:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}'
+      + '[data-cv-of-pan]:not(.cv-of-pan-on){display:none}'
+      + '.cv-of-t0.cv-of-on{background:#007AA3}.cv-of-t1.cv-of-on{background:#24826B}.cv-of-t2.cv-of-on{background:#6B6B4F}'
+      + '.cv-of-on .cv-of-tab-k,.cv-of-on .cv-of-tab-cn,.cv-of-on .cv-of-tab-cl{color:#fff}.cv-of-on .cv-of-tab-s{color:rgba(255,255,255,.88)}'
+      + '.cv-of-on .cv-of-tab-logo,.cv-of-on .cv-of-bar{filter:brightness(0) invert(1)}'
+      + '.cv-of-colle .cv-of-tabs{padding-bottom:12px}.cv-of-colle .cv-of-tab{padding:14px 16px 12px}.cv-of-colle .cv-of-tab-s{display:none}.cv-of-colle .cv-of-bar{top:0}'
+      + '@media (max-width:767px){.cv-of-colle .cv-of-tabs{padding-bottom:0}.cv-of-colle .cv-of-tab{padding:10px}}'
+      + '@media (prefers-reduced-motion:reduce){[data-cv-illu] *{animation:none!important;transition:none!important}}';
+    document.head.appendChild(s);
+  }
+
+  /* Loan Connect : tableau d'opérations, ligne « NOUVEAU » tournante, popup de mise en relation (auto toutes les 7,5 s tant qu'on ne touche pas). */
+  var CX_DEALS = [
+    { name: 'Horizon Croissance', obj: 'Financement immobilier', amount: '3 700 000 €', en: '€3,700,000', sec: 'Fiducie-sûreté', dur: '48 mois' },
+    { name: 'Opération Centurion', obj: 'Restructuration', amount: '15 250 999 €', en: '€15,250,999', sec: 'Agent des sûretés', dur: '60 mois' },
+    { name: 'Initiative Rubis', obj: "Financement d'acquisition", amount: '11 700 999 €', en: '€11,700,999', sec: 'Nantissement', dur: '72 mois' }
+  ];
+  function illuConnect(box, ctx) {
+    var sel = null, auto = false, last = -1, demande = false, touche = false, t;
+    var pill = 'padding:2px 8px;border-radius:999px;background:#EEF6F9;border:1px solid #B8D8E6;font-size:11px;color:#005A78;white-space:nowrap';
+    function amt(d) { return enCours() ? d.en : d.amount; }
+    function sk(w1, w2) { return '<div class="cv-cx-row" style="display:grid;grid-template-columns:1.4fr 1fr auto;gap:12px;padding:13px 20px;align-items:center;border-top:1px solid #DCE2DF;background:#fff"><span style="display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:34px"><span style="display:block;height:8px;width:' + w1 + ';background:#E6EAE8;border-radius:2px"></span><span style="display:block;height:6px;width:' + w2 + ';background:#EEF1EF;border-radius:2px"></span></span><span style="display:block;height:8px;width:70%;background:#E6EAE8;border-radius:2px"></span><span style="display:block;height:8px;width:56px;background:#EEF1EF;border-radius:2px"></span></div>'; }
+    box.innerHTML = '<div style="position:relative;overflow:hidden">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #DCE2DF"><div style="display:flex;flex-direction:column;gap:2px"><span style="' + OF_DISP + 'font-size:17px">' + ofT('Dossiers pré-qualifiés') + '</span><span style="' + OF_MONO + 'font-size:11px;' + OF_T3 + '">' + ofT('Sélection pour votre profil de risque') + '</span></div><span style="' + OF_MONO + 'font-size:12px;' + OF_T2 + 'white-space:nowrap">' + ofT('210 opérations') + '</span></div>'
+      + '<div style="display:grid;grid-template-columns:1.4fr 1fr auto;gap:12px;padding:10px 20px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;' + OF_T3 + 'background:#F5F7F5"><span>' + ofT('Opération') + '</span><span>' + ofT('Montant') + '</span><span>Security Package</span></div>'
+      + CX_DEALS.map(function (d, i) {
+        return '<div class="cv-cx-row" data-reel="' + i + '" role="button" tabindex="0" style="display:grid;grid-template-columns:1.4fr 1fr auto;gap:12px;padding:13px 20px;font-size:13px;align-items:center;border-top:1px solid #DCE2DF;background:#fff">'
+          + '<span style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:500;display:flex;gap:8px;align-items:center">' + esc(d.name) + '<span data-cx-new style="' + OF_MONO + 'font-size:9px;letter-spacing:.08em;color:#007AA3;opacity:0;transition:opacity 500ms">' + ofT('NOUVEAU') + '</span></span><span style="font-size:11px;' + OF_T3 + '">' + ofT(d.obj) + '</span></span>'
+          + '<span style="' + OF_MONO + 'font-size:12px">' + amt(d) + '</span><span style="' + pill + '">' + ofT(d.sec) + '</span></div>';
+      }).join('') + sk('58%', '36%') + sk('46%', '30%')
+      + '<div data-cx-pop style="position:absolute;inset:0;background:rgba(8,20,18,.32);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 350ms cubic-bezier(.2,0,0,1)">'
+      + '<div data-cx-pbox style="width:100%;max-width:360px;background:#fff;' + OF_SH + 'transform:translateY(16px) scale(.98);transition:transform 450ms cubic-bezier(.3,0,0,1)"></div></div></div>';
+    var rows = $$('[data-reel]', box), pop = $('[data-cx-pop]', box), pbox = $('[data-cx-pbox]', box);
+    function dessinerPop() {
+      var d = CX_DEALS[sel !== null ? sel : Math.max(0, last)];
+      pbox.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px;border-bottom:1px solid #DCE2DF"><div style="display:flex;flex-direction:column;gap:2px"><span style="' + OF_DISP + 'font-size:19px">' + esc(d.name) + '</span><span style="font-size:12px;' + OF_T3 + '">' + ofT(d.obj) + '</span></div><a href="#" data-cx-fermer aria-label="' + ofT('Fermer') + '" style="width:28px;height:28px;display:grid;place-items:center;' + OF_T2 + '">' + OF_X + '</a></div>'
+        + '<div style="display:flex;flex-direction:column;gap:10px;padding:16px 20px;font-size:13px"><div style="display:flex;justify-content:space-between"><span style="' + OF_T2 + '">' + ofT('Montant') + '</span><span style="' + OF_MONO + '">' + amt(d) + '</span></div><div style="display:flex;justify-content:space-between"><span style="' + OF_T2 + '">' + ofT('Durée') + '</span><span style="' + OF_MONO + '">' + ofT(d.dur) + '</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span style="' + OF_T2 + '">Security Package</span><span style="' + pill + '">' + ofT(d.sec) + '</span></div></div>'
+        + '<div style="padding:0 20px 20px">' + (demande
+          ? '<div style="display:flex;gap:10px;align-items:center;padding:12px 14px;background:#EEF6F9;border:1px solid #B8D8E6;font-size:13px;color:#005A78"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' + ofT("Demande transmise à l'équipe Covalt.") + '</div>'
+          : '<a href="#" data-cx-demander class="cv-cx-btn" style="display:flex;align-items:center;justify-content:center;width:100%;height:44px;background:#007AA3;color:#fff;border-radius:4px;font-size:14px;font-weight:500;text-decoration:none">' + ofT('Demander une mise en relation') + '</a>') + '</div>';
+    }
+    function rendu() {
+      var hi = ctx.tick % 3;
+      rows.forEach(function (r, i) {
+        var on = i === sel;
+        r.style.background = on ? '#E8F3F7' : i === hi ? '#F3F9FB' : '#fff';
+        r.style.boxShadow = on ? 'inset 3px 0 0 #007AA3' : 'none';
+        $('[data-cx-new]', r).style.opacity = i === hi ? '1' : '0';
+      });
+      pop.style.opacity = sel !== null ? '1' : '0'; pop.style.pointerEvents = sel !== null ? 'auto' : 'none';
+      pbox.style.transform = sel !== null ? 'none' : 'translateY(16px) scale(.98)';
+    }
+    function ouvrir(i, a) {
+      if (!a) { touche = true; clearTimeout(t); }
+      sel = i; auto = a; demande = false; last = i; dessinerPop(); rendu();
+    }
+    function planifier() {
+      clearTimeout(t);
+      if (REDUCE || touche || ctx.tab !== 0) return;
+      t = setTimeout(function () {
+        ouvrir((last + 1) % 3, true);
+        t = setTimeout(function () { sel = null; rendu(); planifier(); }, 4500);
+      }, 3000);
+    }
+    rows.forEach(function (r, i) {
+      r.addEventListener('click', function () { ouvrir(i, false); });
+      r.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(i, false); } });
+    });
+    box.addEventListener('mouseenter', function () { if (touche) return; touche = true; clearTimeout(t); auto = false; });
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('[data-cx-fermer]')) { e.preventDefault(); touche = true; clearTimeout(t); sel = null; rendu(); }
+      else if (e.target.closest('[data-cx-demander]')) { e.preventDefault(); touche = true; clearTimeout(t); demande = true; auto = false; dessinerPop(); }
+    });
+    dessinerPop(); rendu();
+    return {
+      tick: rendu,
+      montre: function () { touche = false; sel = null; rendu(); planifier(); },
+      cache: function () { clearTimeout(t); sel = null; rendu(); },
+      bloque: function () { return sel !== null && !auto; }
+    };
+  }
+
+  /* Loan Protection : compte séquestre, solde en temps réel, 3 opérations, alerte « bris de covenant » d'Arthur Bertin (à 2,7 s),
+     réductible en pastille rouge à côté du solde. Chronologie 0 → 8,9 s, à l'écran et hors survol uniquement. */
+  var LP_START = 247300, LP_SEUIL = 150000, LP_MAXB = 350000;
+  var LP_TX = [
+    { at: 500, label: 'Appel de fonds acquéreur — Lot B12', cat: 'Encaissement', date: '12/10 · 09:14', amt: 48000 },
+    { at: 1300, label: 'Facture entreprise gros œuvre', cat: 'Fournisseur', date: '12/10 · 11:40', amt: -96500 },
+    { at: 2100, label: 'Virement sortant — SAS Holding Martin', cat: 'Non autorisé', date: '12/10 · 14:02', amt: -60000, flag: true }
+  ];
+  function illuProtection(box, ctx, photo) {
+    var t = 0, mini = false, vu = 0, pause = false, wrap = box.parentNode;
+    box.innerHTML = '<div data-lp-card style="transition:filter 500ms">'
+      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 20px;border-bottom:1px solid #DCE2DF"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div style="width:36px;height:36px;flex:none;background:#F5F7F5;border:1px solid #DCE2DF;display:grid;place-items:center;' + OF_MONO + 'font-size:10px;' + OF_T2 + '">BQ</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:500">SCCV Les Terrasses du Parc</span><span style="' + OF_MONO + 'font-size:11px;' + OF_T3 + '">' + ofT('Compte courant · FR76 •••• •••• 4821') + '</span></div></div>'
+      + '<span style="display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 9px;border-radius:4px;background:#E8F4F0;border:1px solid #C2E0D6;font-size:11px;color:#18594A"><span style="width:6px;height:6px;border-radius:50%;background:#24826B;animation:lpLive 1.6s infinite"></span>' + ofT('Connecté') + '</span></div>'
+      + '<div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #DCE2DF">'
+      + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:12px;' + OF_T2 + '">' + ofT('Solde en temps réel') + '</span><span style="font-size:11px;' + OF_MONO + OF_T3 + '">' + ofT('Synchro. il y a 2 min') + '</span></div>'
+      + '<div style="display:flex;align-items:baseline;gap:10px"><span data-lp-bal style="' + OF_DISP + 'font-size:34px;letter-spacing:-.02em;font-feature-settings:\'tnum\' 1;transition:color 400ms"></span><span data-lp-sous style="font-size:12px;color:#B23A2E;opacity:0;transition:opacity 400ms">' + ofT('Sous le seuil') + '</span>'
+      + '<a href="#" data-lp-dot aria-label="' + ofT("Ouvrir l'alerte : bris de covenant détecté") + '" style="position:relative;margin:-10px -11px -10px auto;align-self:center;flex:none;width:44px;height:44px;display:grid;place-items:center;opacity:0;transform:scale(.3);pointer-events:none;transition:opacity 300ms,transform 450ms cubic-bezier(.34,1.56,.64,1)"><span style="position:absolute;width:22px;height:22px;border-radius:50%;background:#E86A5B;opacity:.45;animation:lpHalo 1.8s cubic-bezier(.2,0,0,1) infinite"></span><span style="position:relative;width:22px;height:22px;border-radius:50%;background:#E5483A;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 16px rgba(229,72,58,.55),inset 0 -3px 6px rgba(120,20,10,.35),inset 0 3px 5px rgba(255,255,255,.45);display:grid;place-items:center;color:#fff;' + OF_MONO + 'font-size:12px;font-weight:600;line-height:1">!</span></a></div>'
+      + '<div style="position:relative;height:6px;background:#F5F7F5"><div data-lp-bar style="position:absolute;left:0;top:0;bottom:0;transition:width 300ms linear,background 400ms"></div><div style="position:absolute;left:42.8%;top:-5px;bottom:-5px;width:0;border-left:1.5px dashed #B23A2E"></div></div>'
+      + '<div style="display:flex;justify-content:space-between;font-size:11px;' + OF_T3 + '"><span>' + ofT('Covenant : trésorerie minimale') + '</span><span style="color:#B23A2E">' + ofEur(LP_SEUIL) + '</span></div></div>'
+      + '<div data-lp-txs style="min-height:156px"></div></div>';
+    var voile = document.createElement('div'), zone = document.createElement('div');
+    css(voile, { position: 'absolute', background: 'rgba(8,20,18,.28)', opacity: '0', transition: 'opacity 500ms', pointerEvents: 'none' });
+    voile.className = 'cv-lp-voile'; zone.className = 'cv-lp-zone';
+    css(zone, { position: 'absolute', display: 'none', placeItems: 'center', padding: '0 24px', pointerEvents: 'none' });
+    zone.innerHTML = '<div style="position:relative;width:100%;max-width:440px"><div data-lp-alerte style="transition:transform 560ms cubic-bezier(.34,1.45,.64,1),opacity 200ms">'
+      + '<div style="position:relative;width:100%;background:#081412;color:#fff;border-radius:4px;box-shadow:0 24px 64px rgba(8,20,18,.45);animation:lpBump 650ms cubic-bezier(.3,0,0,1) both">'
+      + '<div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1)"><span style="width:8px;height:8px;border-radius:50%;background:#E86A5B;animation:lpPulse 1.6s infinite;flex:none"></span><span style="font-size:12px;color:rgba(255,255,255,.8);flex:1">' + ofT('Bris de covenant détecté · virement non autorisé') + '</span><a href="#" data-lp-fermer class="cv-lp-x" aria-label="' + ofT("Réduire l'alerte") + '" style="flex:none;width:28px;height:28px;margin:-4px -8px -4px 0;display:grid;place-items:center;border-radius:4px;color:rgba(255,255,255,.6)">' + OF_X + '</a></div>'
+      + '<div style="display:flex;gap:14px;padding:16px 18px;align-items:flex-start">' + (photo ? '<img src="' + esc(photo) + '" alt="Arthur Bertin, ' + ofT('Équipe Covalt') + '" width="44" height="44" style="width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;display:block">' : '')
+      + '<div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px;font-weight:500">Arthur Bertin <span style="font-weight:400;color:rgba(255,255,255,.55)">· ' + ofT('Équipe Covalt') + '</span></span><span style="' + OF_MONO + 'font-size:11px;color:rgba(255,255,255,.5)">14:09</span></div>'
+      + '<span style="font-size:13px;line-height:1.5;color:rgba(255,255,255,.86);animation:lpIn 500ms both">' + ofT('Un virement non autorisé de 60 000 € vers une société liée vient de faire passer la trésorerie sous le seuil contractuel de 150 000 €. Que souhaitez-vous faire ?') + '</span>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;animation:lpIn 500ms 150ms both"><span class="cv-lp-a1" style="display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:4px;font-size:12px;font-weight:500;background:#E0FEB3;color:#081412">' + ofT("Demander l'activation de la sûreté") + '</span><span class="cv-lp-a2" style="display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:4px;font-size:12px;font-weight:500;border:1px solid rgba(255,255,255,.3);color:#fff">' + ofT("Échanger avec l'emprunteur") + '</span></div>'
+      + '</div></div></div></div></div>';
+    wrap.appendChild(voile); wrap.appendChild(zone);
+    var card = $('[data-lp-card]', box), bal = $('[data-lp-bal]', box), sous = $('[data-lp-sous]', box), bar = $('[data-lp-bar]', box), txs = $('[data-lp-txs]', box), dot = $('[data-lp-dot]', box), al = $('[data-lp-alerte]', zone);
+    var montre = -1, alerteVue = false;
+    // Voile et alerte posés exactement sur la carte (marges différentes en desktop et en mobile).
+    function placer() {
+      [voile, zone].forEach(function (el) { css(el, { top: box.offsetTop + 'px', left: box.offsetLeft + 'px', width: box.offsetWidth + 'px', height: box.offsetHeight + 'px' }); });
+    }
+    addEventListener('resize', placer);
+    function rendu() {
+      var b = LP_START;
+      LP_TX.forEach(function (x) { var k = clamp((t - x.at) / 700); b += x.amt * (1 - Math.pow(1 - k, 3)); });
+      var dessous = b < LP_SEUIL, alerte = t >= 2700;
+      txt(bal, ofEur(b)); bal.style.color = dessous ? '#B23A2E' : '#081412'; sous.style.opacity = dessous ? '1' : '0';
+      bar.style.width = (clamp(b / LP_MAXB) * 100).toFixed(1) + '%'; bar.style.background = dessous ? '#B23A2E' : '#24826B';
+      var n = LP_TX.filter(function (x) { return t >= x.at; }).length;
+      if (n !== montre) {
+        montre = n;
+        txs.innerHTML = LP_TX.slice(0, n).reverse().map(function (x) {
+          return '<div style="display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:11px 20px;border-bottom:1px solid #DCE2DF;background:' + (x.flag ? 'rgba(178,58,46,.05)' : '#fff') + ';animation:lpIn 500ms cubic-bezier(.2,0,0,1) both">'
+            + '<span style="font-size:13px;font-weight:500">' + ofT(x.label) + '</span><span style="' + OF_MONO + 'font-size:13px;text-align:right;color:' + (x.amt > 0 ? '#1E6E5A' : x.flag ? '#B23A2E' : '#081412') + '">' + (x.amt > 0 ? '+ ' : '− ') + ofEur(x.amt) + '</span>'
+            + '<span style="font-size:11px;' + OF_T3 + '">' + x.date + '</span><span style="font-size:11px;text-align:right;color:' + (x.flag ? '#B23A2E' : 'rgba(8,20,18,.4)') + '">' + ofT(x.cat) + '</span></div>';
+        }).join('');
+      }
+      var ouvert = alerte && !mini;
+      if (alerte) placer();
+      voile.style.opacity = ouvert ? '1' : '0';
+      card.style.filter = ouvert ? 'blur(2.5px) grayscale(.6)' : 'none';
+      if (alerte && !alerteVue) { alerteVue = true; zone.style.display = 'grid'; }
+      if (!alerte && alerteVue) { alerteVue = false; zone.style.display = 'none'; }
+      al.style.transform = mini ? 'scale(.04)' : 'none'; al.style.opacity = mini ? '0' : '1'; al.style.pointerEvents = mini ? 'none' : 'auto';
+      al.style.transition = mini ? 'transform 480ms cubic-bezier(.6,0,.4,1),opacity 320ms 160ms' : 'transform 560ms cubic-bezier(.34,1.45,.64,1),opacity 200ms';
+      dot.style.opacity = alerte && mini ? '1' : '0'; dot.style.transform = alerte && mini ? 'none' : 'scale(.3)'; dot.style.pointerEvents = alerte && mini ? 'auto' : 'none';
+      dot.style.transitionDelay = mini ? '380ms' : '0ms';
+    }
+    zone.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-lp-fermer]')) return;
+      e.preventDefault();
+      var cr = al.getBoundingClientRect(), dr = dot.getBoundingClientRect();
+      al.style.transformOrigin = Math.round(dr.left + dr.width / 2 - cr.left) + 'px ' + Math.round(dr.top + dr.height / 2 - cr.top) + 'px';
+      mini = true; rendu();
+    });
+    dot.addEventListener('click', function (e) { e.preventDefault(); mini = false; rendu(); });
+    wrap.addEventListener('mouseenter', function () { pause = true; });
+    wrap.addEventListener('mouseleave', function () { pause = false; });
+    rendu();
+    clock(function () { return ctx.tab === 1 && ctx.vu && !pause && t < 8900; }, function () { t += 100; rendu(); });
+    return { montre: function () { t = REDUCE ? 8900 : 0; mini = false; montre = -1; rendu(); }, cache: function () {}, tick: function () {}, bloque: function () { return false; } };
+  }
+
+  /* Loan Servicing : 3 tâches qui passent « À instruire » → « En cours » → « Traité », compteur x/3. */
+  var SV_TASKS = [
+    { title: 'Représentation de la masse (RMO)', sub: 'Émission obligataire · Élan Finance' },
+    { title: 'Collecte du reporting T3', sub: 'Pivot Performance · échéance 30/10' },
+    { title: 'Gestion extinctive (GEX)', sub: 'Portefeuille Lab · 12 lignes' }
+  ];
+  var SV_ST = [
+    { status: 'À INSTRUIRE', color: '#C58A2E', ring: '#C58A2E', dot: '#FFF6E5' },
+    { status: 'EN COURS', color: '#1E6E5A', ring: '#24826B', dot: '#E8F4F0' },
+    { status: 'TRAITÉ', color: 'rgba(8,20,18,.62)', ring: '#24826B', dot: '#24826B' }
+  ];
+  function illuServicing(box, ctx) {
+    function sk(w1, w2) { return '<div style="display:grid;grid-template-columns:20px 1fr auto;gap:14px;padding:14px 20px;align-items:center;border-top:1px solid #DCE2DF;background:#fff"><span style="width:14px;height:14px;border:1px solid #DCE2DF;background:#F5F7F5;border-radius:50%"></span><span style="display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:34px"><span style="display:block;height:8px;width:' + w1 + ';background:#E6EAE8;border-radius:2px"></span><span style="display:block;height:6px;width:' + w2 + ';background:#EEF1EF;border-radius:2px"></span></span><span style="display:block;height:8px;width:56px;background:#EEF1EF;border-radius:2px"></span></div>'; }
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #DCE2DF"><div style="display:flex;flex-direction:column;gap:2px"><span style="' + OF_DISP + 'font-size:17px">' + ofT('Administration déléguée') + '</span><span style="' + OF_MONO + 'font-size:11px;' + OF_T3 + '">' + ofT('Octobre 2026 · 4 opérations') + '</span></div><span data-sv-n style="' + OF_MONO + 'font-size:12px;' + OF_T2 + 'white-space:nowrap"></span></div>'
+      + SV_TASKS.map(function (k) {
+        return '<div data-sv-row style="display:grid;grid-template-columns:20px 1fr auto;gap:14px;padding:14px 20px;align-items:center;font-size:13px;border-top:1px solid #DCE2DF;transition:background 700ms"><span data-sv-dot style="width:14px;height:14px;border:1px solid;border-radius:50%;transition:background 500ms,border-color 500ms"></span><span style="display:flex;flex-direction:column"><span style="font-weight:500">' + ofT(k.title) + '</span><span style="font-size:11px;' + OF_T3 + '">' + ofT(k.sub) + '</span></span><span data-sv-st style="' + OF_MONO + 'font-size:11px"></span></div>';
+      }).join('') + sk('62%', '38%') + sk('48%', '30%');
+    var rows = $$('[data-sv-row]', box), n = $('[data-sv-n]', box);
+    function rendu() {
+      var faits = 0;
+      rows.forEach(function (r, i) {
+        var f = Math.floor((ctx.tick + i * 2) / 2) % 4, st = SV_ST[f === 3 ? 2 : f % 3];
+        if (st.status === 'TRAITÉ') faits++;
+        var d = $('[data-sv-dot]', r), s = $('[data-sv-st]', r);
+        d.style.borderColor = st.ring; d.style.background = st.dot; txt(s, ofT(st.status)); s.style.color = st.color;
+        r.style.background = st.status === 'EN COURS' && i === ctx.tick % 3 ? '#EFFFD8' : '#fff';
+      });
+      txt(n, faits + '/' + rows.length + ' ' + ofT('traités'));
+    }
+    rendu();
+    return { tick: rendu, montre: rendu, cache: function () {}, bloque: function () { return false; } };
+  }
+
+  function offres() {
+    $$('[data-cv-of]').forEach(function (sec) {
+      if (sec.hasAttribute('data-cv-pret')) return; sec.setAttribute('data-cv-pret', '');
+      ofCss();
+      var tabs = $$('[data-cv-of-tab]', sec), pans = $$('[data-cv-of-pan]', sec), barre = $('[data-cv-of-tabs]', sec);
+      if (tabs.length !== 3 || pans.length !== 3) return;
+      var ctx = { tab: 1, tick: 0, vu: false }, ecoule = 0, pause = false, verrou = false, colle = false;
+      var zone = $('[data-cv-of-pans]', sec) || sec;
+      var photo = sec.getAttribute('data-cv-photo') || '';
+      var illus = pans.map(function (p, i) {
+        var b = $('[data-cv-illu]', p);
+        if (!b) return null;
+        return [illuConnect, illuProtection, illuServicing][i](b, ctx, photo);
+      });
+      function remplir(i) {
+        tabs.forEach(function (tb, k) {
+          var f = $('[data-cv-of-fill]', tb); if (!f) return;
+          f.style.animation = 'none'; f.style.transform = k === i && verrou ? 'none' : 'scaleX(0)';
+          if (k === i && !verrou && !REDUCE) { void f.offsetWidth; f.style.animation = 'cvFill ' + OF_MS + 'ms linear forwards'; }
+        });
+        lecture();
+      }
+      function lecture() {
+        var f = $('[data-cv-of-fill]', tabs[ctx.tab]); if (!f) return;
+        var bloque = illus[ctx.tab] && illus[ctx.tab].bloque();
+        f.style.animationPlayState = ctx.vu && !pause && !bloque ? 'running' : 'paused';
+      }
+      function choisir(i, anim) {
+        var avant = ctx.tab; ctx.tab = i; ecoule = 0;
+        tabs.forEach(function (tb, k) {
+          var on = k === i;
+          tb.classList.toggle('cv-of-on', on); tb.setAttribute('aria-selected', on ? 'true' : 'false'); tb.setAttribute('tabindex', on ? '0' : '-1');
+        });
+        pans.forEach(function (p, k) { p.classList.toggle('cv-of-pan-on', k === i); p.hidden = k !== i; });
+        if (avant !== i && illus[avant]) illus[avant].cache();
+        if (illus[i]) illus[i].montre();
+        if (anim && !REDUCE && avant !== i) $$('[data-panel-anim]', pans[i]).forEach(function (el, k) {
+          el.animate && el.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: k * 90, easing: 'cubic-bezier(0.2,0,0,1)', fill: 'both' });
+        });
+        remplir(i);
+      }
+      tabs.forEach(function (tb, i) {
+        tb.setAttribute('role', 'tab'); tb.setAttribute('aria-controls', pans[i].id || (pans[i].id = 'cv-of-pan-' + i));
+        pans[i].setAttribute('role', 'tabpanel');
+        if (tb.tagName === 'A') tb.setAttribute('href', '#' + pans[i].id);
+        tb.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation(); verrou = true; choisir(i, true); // stopPropagation : évite le défilement d'ancre de Webflow
+          // Défilement : le haut des panneaux juste sous la barre d'onglets collée (hauteur mesurée en version compacte).
+          var hd = navEl(), h = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 72, bh = barre.offsetHeight;
+          if (!colle) { sec.classList.add('cv-of-colle'); bh = barre.offsetHeight; sec.classList.remove('cv-of-colle'); }
+          var cible = window.pageYOffset + zone.getBoundingClientRect().top - h - bh - 24;
+          if (Math.abs(cible - window.pageYOffset) > 8) window.scrollTo({ top: cible, behavior: REDUCE ? 'auto' : 'smooth' });
+        });
+        tb.addEventListener('keydown', function (e) {
+          var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+          e.preventDefault(); var j = (i + d + 3) % 3; verrou = true; choisir(j, true); tabs[j].focus();
+        });
+      });
+      if (barre) barre.setAttribute('role', 'tablist');
+      zone.addEventListener('mouseenter', function () { pause = true; lecture(); });
+      zone.addEventListener('mouseleave', function () { pause = false; lecture(); });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { ctx.vu = es[0].isIntersecting; lecture(); }, { rootMargin: '-25% 0px -25% 0px' }).observe(sec);
+      else ctx.vu = true;
+      choisir(1, false);
+      if (!REDUCE) {
+        clock(function () { return ctx.vu && !pause && !verrou && !(illus[ctx.tab] && illus[ctx.tab].bloque()); }, function () {
+          ecoule += 100; if (ecoule >= OF_MS) choisir((ctx.tab + 1) % 3, true);
+        });
+        setInterval(function () { ctx.tick++; illus.forEach(function (x) { x && x.tick(); }); }, 3200);
+      }
+      // Barre d'onglets collée : version compacte une fois collée sous le header.
+      if (barre) {
+        var maj = function () {
+          var hd = navEl(), h = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 72;
+          var c = barre.getBoundingClientRect().top <= h + 0.5 && window.pageYOffset > 200 && sec.getBoundingClientRect().bottom > h + barre.offsetHeight;
+          if (c !== colle) {
+            var avant = barre.offsetHeight; colle = c; sec.classList.toggle('cv-of-colle', c);
+            barre.style.marginBottom = c ? Math.max(0, avant - barre.offsetHeight) + 'px' : '';
+          }
+        };
+        addEventListener('scroll', maj, { passive: true }); addEventListener('resize', maj); maj();
+      }
+    });
+  }
+
+  function init() { siteHeader(); rdvPopup(); rotator(); offres(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
