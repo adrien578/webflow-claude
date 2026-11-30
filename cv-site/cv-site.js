@@ -1515,7 +1515,8 @@
     'Financement immobilier': 'Real estate financing', 'Restructuration': 'Restructuring', "Financement d'acquisition": 'Acquisition financing',
     'Fiducie-sûreté': 'Security trust', 'Agent des sûretés': 'Security agent', 'Nantissement': 'Pledge', '48 mois': '48 months', '60 mois': '60 months', '72 mois': '72 months',
     'Compte courant · FR76 •••• •••• 4821': 'Current account · FR76 •••• •••• 4821', 'Connecté': 'Connected', 'Solde en temps réel': 'Real-time balance',
-    'Synchro. il y a 2 min': 'Synced 2 min ago', 'Sous le seuil': 'Below threshold', 'Covenant : trésorerie minimale': 'Covenant: minimum cash',
+    'Synchro. il y a 2 min': 'Synced 2 min ago', 'Sous le seuil': 'Below threshold', 'Covenant : trésorerie minimale': 'Covenant: minimum cash', 'Covenant : trésorerie min.': 'Covenant: min. cash', 'Bris de covenant détecté': 'Covenant breach detected',
+    'Virement non autorisé de 60 000 € : la trésorerie passe sous le seuil de 150 000 €. Que souhaitez-vous faire ?': 'Unauthorised €60,000 transfer: cash falls below the €150,000 threshold. What would you like to do?',
     'Appel de fonds acquéreur — Lot B12': 'Buyer capital call — Lot B12', 'Encaissement': 'Receipt', 'Facture entreprise gros œuvre': 'Structural works invoice',
     'Fournisseur': 'Supplier', 'Virement sortant — SAS Holding Martin': 'Outgoing transfer — SAS Holding Martin', 'Non autorisé': 'Unauthorised',
     'Bris de covenant détecté · virement non autorisé': 'Covenant breach detected · unauthorised transfer', "Réduire l'alerte": 'Minimise the alert',
@@ -1641,27 +1642,35 @@
   function illuProtection(box, ctx, photo, opt) {
     opt = opt || {};
     var t = 0, mini = false, vu = 0, pause = false, wrap = box.parentNode;
+    // opt.compact : carte du hero Loan Protection en mobile (maquette 393 px) : en-tête réduit, 2 opérations, alerte pleine largeur.
+    var cp = !!opt.compact, ELL = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+    var connecte = '<span style="display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 9px;border-radius:4px;background:#E8F4F0;border:1px solid #C2E0D6;font-size:11px;color:#18594A"><span style="width:6px;height:6px;border-radius:50%;background:#24826B;animation:lpLive 1.6s infinite"></span>' + ofT('Connecté') + '</span>';
+    var point = opt.fixe ? '' : '<a href="#" data-lp-dot aria-label="' + ofT("Ouvrir l'alerte : bris de covenant détecté") + '" style="position:relative;margin:-10px -11px -10px auto;align-self:center;flex:none;width:44px;height:44px;display:grid;place-items:center;opacity:0;transform:scale(.3);pointer-events:none;transition:opacity 300ms,transform 450ms cubic-bezier(.34,1.56,.64,1)"><span style="position:absolute;width:22px;height:22px;border-radius:50%;background:#E86A5B;opacity:.45;animation:lpHalo 1.8s cubic-bezier(.2,0,0,1) infinite"></span><span style="position:relative;width:22px;height:22px;border-radius:50%;background:#E5483A;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 16px rgba(229,72,58,.55),inset 0 -3px 6px rgba(120,20,10,.35),inset 0 3px 5px rgba(255,255,255,.45);display:grid;place-items:center;color:#fff;' + OF_MONO + 'font-size:12px;font-weight:600;line-height:1">!</span></a>';
     box.innerHTML = '<div data-lp-card style="transition:filter 500ms">'
-      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 20px;border-bottom:1px solid #DCE2DF"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div style="width:36px;height:36px;flex:none;background:#F5F7F5;border:1px solid #DCE2DF;display:grid;place-items:center;' + OF_MONO + 'font-size:10px;' + OF_T2 + '">BQ</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:500">SCCV Les Terrasses du Parc</span><span style="' + OF_MONO + 'font-size:11px;' + OF_T3 + '">' + ofT('Compte courant · FR76 •••• •••• 4821') + '</span></div></div>'
-      + '<span style="display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 9px;border-radius:4px;background:#E8F4F0;border:1px solid #C2E0D6;font-size:11px;color:#18594A"><span style="width:6px;height:6px;border-radius:50%;background:#24826B;animation:lpLive 1.6s infinite"></span>' + ofT('Connecté') + '</span></div>'
-      + '<div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #DCE2DF">'
-      + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:12px;' + OF_T2 + '">' + ofT('Solde en temps réel') + '</span><span style="font-size:11px;' + OF_MONO + OF_T3 + '">' + ofT('Synchro. il y a 2 min') + '</span></div>'
-      + '<div style="display:flex;align-items:baseline;gap:10px"><span data-lp-bal style="' + OF_DISP + 'font-size:34px;letter-spacing:-.02em;font-feature-settings:\'tnum\' 1;transition:color 400ms"></span><span data-lp-sous style="font-size:12px;color:#B23A2E;opacity:0;transition:opacity 400ms">' + ofT('Sous le seuil') + '</span>'
-      + '<a href="#" data-lp-dot aria-label="' + ofT("Ouvrir l'alerte : bris de covenant détecté") + '" style="position:relative;margin:-10px -11px -10px auto;align-self:center;flex:none;width:44px;height:44px;display:grid;place-items:center;opacity:0;transform:scale(.3);pointer-events:none;transition:opacity 300ms,transform 450ms cubic-bezier(.34,1.56,.64,1)"><span style="position:absolute;width:22px;height:22px;border-radius:50%;background:#E86A5B;opacity:.45;animation:lpHalo 1.8s cubic-bezier(.2,0,0,1) infinite"></span><span style="position:relative;width:22px;height:22px;border-radius:50%;background:#E5483A;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 16px rgba(229,72,58,.55),inset 0 -3px 6px rgba(120,20,10,.35),inset 0 3px 5px rgba(255,255,255,.45);display:grid;place-items:center;color:#fff;' + OF_MONO + 'font-size:12px;font-weight:600;line-height:1">!</span></a></div>'
+      + (cp
+        ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #DCE2DF"><div style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><span style="font-size:14px;font-weight:500;' + ELL + '">SCCV Les Terrasses du Parc</span><span style="' + OF_MONO + 'font-size:10px;' + OF_T3 + ELL + '">' + ofT('Compte courant · FR76 •••• •••• 4821') + '</span></div>' + connecte + '</div>'
+        : '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 20px;border-bottom:1px solid #DCE2DF"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div style="width:36px;height:36px;flex:none;background:#F5F7F5;border:1px solid #DCE2DF;display:grid;place-items:center;' + OF_MONO + 'font-size:10px;' + OF_T2 + '">BQ</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:500">SCCV Les Terrasses du Parc</span><span style="' + OF_MONO + 'font-size:11px;' + OF_T3 + '">' + ofT('Compte courant · FR76 •••• •••• 4821') + '</span></div></div>' + connecte + '</div>')
+      + '<div style="padding:' + (cp ? '14px 16px' : '18px 20px') + ';display:flex;flex-direction:column;gap:' + (cp ? 10 : 12) + 'px;border-bottom:1px solid #DCE2DF">'
+      + (cp ? '<span style="font-size:12px;' + OF_T2 + '">' + ofT('Solde en temps réel') + '</span>'
+        : '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:12px;' + OF_T2 + '">' + ofT('Solde en temps réel') + '</span><span style="font-size:11px;' + OF_MONO + OF_T3 + '">' + ofT('Synchro. il y a 2 min') + '</span></div>')
+      + '<div style="display:flex;align-items:baseline;gap:10px"><span data-lp-bal style="' + OF_DISP + 'font-size:' + (cp ? '28px;line-height:1.05' : '34px') + ';letter-spacing:-.02em;font-feature-settings:\'tnum\' 1;transition:color 400ms"></span><span data-lp-sous style="font-size:12px;color:#B23A2E;opacity:0;transition:opacity 400ms">' + ofT('Sous le seuil') + '</span>' + point + '</div>'
       + '<div style="position:relative;height:6px;background:#F5F7F5"><div data-lp-bar style="position:absolute;left:0;top:0;bottom:0;transition:width 300ms linear,background 400ms"></div><div style="position:absolute;left:42.8%;top:-5px;bottom:-5px;width:0;border-left:1.5px dashed #B23A2E"></div></div>'
-      + '<div style="display:flex;justify-content:space-between;font-size:11px;' + OF_T3 + '"><span>' + ofT('Covenant : trésorerie minimale') + '</span><span style="color:#B23A2E">' + ofEur(LP_SEUIL) + '</span></div></div>'
-      + '<div data-lp-txs style="min-height:156px"></div></div>';
+      + '<div style="display:flex;justify-content:space-between;font-size:11px;' + OF_T3 + '"><span>' + ofT(cp ? 'Covenant : trésorerie min.' : 'Covenant : trésorerie minimale') + '</span><span style="color:#B23A2E">' + ofEur(LP_SEUIL) + '</span></div></div>'
+      + '<div data-lp-txs style="min-height:' + (cp ? 120 : 156) + 'px"></div></div>';
     var voile = document.createElement('div'), zone = document.createElement('div');
     css(voile, { position: 'absolute', background: 'rgba(8,20,18,.28)', opacity: '0', transition: 'opacity 500ms', pointerEvents: 'none' });
     voile.className = 'cv-lp-voile'; zone.className = 'cv-lp-zone';
-    css(zone, { position: 'absolute', display: 'none', placeItems: 'center', padding: '0 24px', pointerEvents: 'none' });
-    zone.innerHTML = '<div style="position:relative;width:100%;max-width:440px"><div data-lp-alerte style="transition:transform 560ms cubic-bezier(.34,1.45,.64,1),opacity 200ms">'
+    css(zone, { position: 'absolute', display: 'none', placeItems: 'center', padding: cp ? '0 10px' : '0 24px', pointerEvents: 'none' });
+    var A1 = 'height:' + (cp ? 36 : 34) + 'px;padding:0 ' + (cp ? 10 : 12) + 'px;border-radius:4px;font-size:12px;font-weight:500;align-items:center;' + (cp ? 'display:flex;justify-content:center;' : 'display:inline-flex;');
+    zone.innerHTML = '<div style="position:relative;width:100%;' + (cp ? '' : 'max-width:440px') + '"><div data-lp-alerte style="transition:transform 560ms cubic-bezier(.34,1.45,.64,1),opacity 200ms">'
       + '<div style="position:relative;width:100%;background:#081412;color:#fff;border-radius:4px;box-shadow:0 24px 64px rgba(8,20,18,.45);animation:lpBump 650ms cubic-bezier(.3,0,0,1) both">'
-      + '<div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1)"><span style="width:8px;height:8px;border-radius:50%;background:#E86A5B;animation:lpPulse 1.6s infinite;flex:none"></span><span style="font-size:12px;color:rgba(255,255,255,.8);flex:1">' + ofT('Bris de covenant détecté · virement non autorisé') + '</span>' + (opt.fixe ? '<span style="' + OF_MONO + 'font-size:11px;color:rgba(255,255,255,.5)">14:02</span>' : '<a href="#" data-lp-fermer class="cv-lp-x" aria-label="' + ofT("Réduire l'alerte") + '" style="flex:none;width:28px;height:28px;margin:-4px -8px -4px 0;display:grid;place-items:center;border-radius:4px;color:rgba(255,255,255,.6)">' + OF_X + '</a>') + '</div>'
-      + '<div style="display:flex;gap:14px;padding:16px 18px;align-items:flex-start">' + (photo ? '<img src="' + esc(photo) + '" alt="Arthur Bertin, ' + ofT('Équipe Covalt') + '" width="44" height="44" style="width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;display:block">' : '')
-      + '<div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px;font-weight:500">Arthur Bertin <span style="font-weight:400;color:rgba(255,255,255,.55)">· ' + ofT('Équipe Covalt') + '</span></span><span style="' + OF_MONO + 'font-size:11px;color:rgba(255,255,255,.5)">14:09</span></div>'
-      + '<span style="font-size:13px;line-height:1.5;color:rgba(255,255,255,.86);animation:lpIn 500ms both">' + ofT('Un virement non autorisé de 60 000 € vers une société liée vient de faire passer la trésorerie sous le seuil contractuel de 150 000 €. Que souhaitez-vous faire ?') + '</span>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:8px;animation:lpIn 500ms 150ms both"><span class="cv-lp-a1" style="display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:4px;font-size:12px;font-weight:500;background:#E0FEB3;color:#081412">' + ofT("Demander l'activation de la sûreté") + '</span><span class="cv-lp-a2" style="display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:4px;font-size:12px;font-weight:500;border:1px solid rgba(255,255,255,.3);color:#fff">' + ofT("Échanger avec l'emprunteur") + '</span></div>'
+      + '<div style="display:flex;align-items:center;gap:' + (cp ? 8 : 10) + 'px;padding:' + (cp ? '10px 14px' : '12px 18px') + ';border-bottom:1px solid rgba(255,255,255,.1)"><span style="width:' + (cp ? 7 : 8) + 'px;height:' + (cp ? 7 : 8) + 'px;border-radius:50%;background:#E86A5B;animation:lpPulse 1.6s infinite;flex:none"></span><span style="font-size:12px;color:rgba(255,255,255,.8);flex:1;min-width:0">' + ofT(cp ? 'Bris de covenant détecté' : 'Bris de covenant détecté · virement non autorisé') + '</span>' + (opt.fixe ? '<span style="' + OF_MONO + 'font-size:11px;color:rgba(255,255,255,.5)">14:02</span>' : '<a href="#" data-lp-fermer class="cv-lp-x" aria-label="' + ofT("Réduire l'alerte") + '" style="flex:none;width:28px;height:28px;margin:-4px -8px -4px 0;display:grid;place-items:center;border-radius:4px;color:rgba(255,255,255,.6)">' + OF_X + '</a>') + '</div>'
+      + '<div style="display:flex;gap:' + (cp ? 10 : 14) + 'px;padding:' + (cp ? '12px 14px' : '16px 18px') + ';align-items:flex-start">' + (photo ? '<img src="' + esc(photo) + '" alt="Arthur Bertin, ' + ofT('Équipe Covalt') + '" width="' + (cp ? 32 : 44) + '" height="' + (cp ? 32 : 44) + '" style="width:' + (cp ? 32 : 44) + 'px;height:' + (cp ? 32 : 44) + 'px;flex:none;border-radius:50%;object-fit:cover;display:block">' : '')
+      + '<div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1">'
+      + (cp ? '<span style="font-size:13px;font-weight:500">Arthur Bertin <span style="font-weight:400;color:rgba(255,255,255,.55)">· ' + ofT('Équipe Covalt') + '</span></span>'
+        : '<div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px;font-weight:500">Arthur Bertin <span style="font-weight:400;color:rgba(255,255,255,.55)">· ' + ofT('Équipe Covalt') + '</span></span><span style="' + OF_MONO + 'font-size:11px;color:rgba(255,255,255,.5)">14:09</span></div>')
+      + '<span style="font-size:' + (cp ? 12 : 13) + 'px;line-height:1.5;color:rgba(255,255,255,.86);animation:lpIn 500ms both">' + ofT(cp ? 'Virement non autorisé de 60 000 € : la trésorerie passe sous le seuil de 150 000 €. Que souhaitez-vous faire ?' : 'Un virement non autorisé de 60 000 € vers une société liée vient de faire passer la trésorerie sous le seuil contractuel de 150 000 €. Que souhaitez-vous faire ?') + '</span>'
+      + '<div style="display:flex;' + (cp ? 'flex-direction:column;gap:6px' : 'flex-wrap:wrap;gap:8px') + ';animation:lpIn 500ms 150ms both"><span class="cv-lp-a1" style="' + A1 + 'background:#E0FEB3;color:#081412">' + ofT("Demander l'activation de la sûreté") + '</span><span class="cv-lp-a2" style="' + A1 + 'border:1px solid rgba(255,255,255,.3);color:#fff">' + ofT("Échanger avec l'emprunteur") + '</span></div>'
       + '</div></div></div></div></div>';
     wrap.appendChild(voile); wrap.appendChild(zone);
     var card = $('[data-lp-card]', box), bal = $('[data-lp-bal]', box), sous = $('[data-lp-sous]', box), bar = $('[data-lp-bar]', box), txs = $('[data-lp-txs]', box), dot = $('[data-lp-dot]', box), al = $('[data-lp-alerte]', zone);
@@ -1680,7 +1689,10 @@
       var n = LP_TX.filter(function (x) { return t >= x.at; }).length;
       if (n !== montre) {
         montre = n;
-        txs.innerHTML = LP_TX.slice(0, n).reverse().map(function (x) {
+        txs.innerHTML = LP_TX.slice(0, n).reverse().slice(0, cp ? 2 : 9).map(function (x) {
+          if (cp) return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 16px;border-bottom:1px solid #DCE2DF;background:' + (x.flag ? 'rgba(178,58,46,.05)' : '#fff') + ';animation:lpIn 500ms cubic-bezier(.2,0,0,1) both">'
+            + '<span style="font-size:12px;font-weight:500;' + ELL + '">' + ofT(x.label) + '</span><span style="' + OF_MONO + 'font-size:12px;text-align:right;color:' + (x.amt > 0 ? '#1E6E5A' : x.flag ? '#B23A2E' : '#081412') + '">' + (x.amt > 0 ? '+ ' : '− ') + ofEur(x.amt) + '</span>'
+            + '<span style="font-size:11px;' + OF_T3 + '">' + x.date.split(' · ')[0] + '</span><span style="font-size:11px;text-align:right;color:' + (x.flag ? '#B23A2E' : 'rgba(8,20,18,.4)') + '">' + ofT(x.cat) + '</span></div>';
           return '<div style="display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:11px 20px;border-bottom:1px solid #DCE2DF;background:' + (x.flag ? 'rgba(178,58,46,.05)' : '#fff') + ';animation:lpIn 500ms cubic-bezier(.2,0,0,1) both">'
             + '<span style="font-size:13px;font-weight:500">' + ofT(x.label) + '</span><span style="' + OF_MONO + 'font-size:13px;text-align:right;color:' + (x.amt > 0 ? '#1E6E5A' : x.flag ? '#B23A2E' : '#081412') + '">' + (x.amt > 0 ? '+ ' : '− ') + ofEur(x.amt) + '</span>'
             + '<span style="font-size:11px;' + OF_T3 + '">' + x.date + '</span><span style="font-size:11px;text-align:right;color:' + (x.flag ? '#B23A2E' : 'rgba(8,20,18,.4)') + '">' + ofT(x.cat) + '</span></div>';
@@ -1694,17 +1706,19 @@
       if (!alerte && alerteVue) { alerteVue = false; zone.style.display = 'none'; }
       al.style.transform = mini ? 'scale(.04)' : 'none'; al.style.opacity = mini ? '0' : '1'; al.style.pointerEvents = mini ? 'none' : 'auto';
       al.style.transition = mini ? 'transform 480ms cubic-bezier(.6,0,.4,1),opacity 320ms 160ms' : 'transform 560ms cubic-bezier(.34,1.45,.64,1),opacity 200ms';
-      dot.style.opacity = alerte && mini ? '1' : '0'; dot.style.transform = alerte && mini ? 'none' : 'scale(.3)'; dot.style.pointerEvents = alerte && mini ? 'auto' : 'none';
-      dot.style.transitionDelay = mini ? '380ms' : '0ms';
+      if (dot) {
+        dot.style.opacity = alerte && mini ? '1' : '0'; dot.style.transform = alerte && mini ? 'none' : 'scale(.3)'; dot.style.pointerEvents = alerte && mini ? 'auto' : 'none';
+        dot.style.transitionDelay = mini ? '380ms' : '0ms';
+      }
     }
     zone.addEventListener('click', function (e) {
-      if (!e.target.closest('[data-lp-fermer]')) return;
+      if (!dot || !e.target.closest('[data-lp-fermer]')) return;
       e.preventDefault();
       var cr = al.getBoundingClientRect(), dr = dot.getBoundingClientRect();
       al.style.transformOrigin = Math.round(dr.left + dr.width / 2 - cr.left) + 'px ' + Math.round(dr.top + dr.height / 2 - cr.top) + 'px';
       mini = true; rendu();
     });
-    dot.addEventListener('click', function (e) { e.preventDefault(); mini = false; rendu(); });
+    if (dot) dot.addEventListener('click', function (e) { e.preventDefault(); mini = false; rendu(); });
     wrap.addEventListener('mouseenter', function () { pause = true; });
     wrap.addEventListener('mouseleave', function () { pause = false; });
     rendu();
@@ -1983,8 +1997,16 @@
     'Attribué ou vendu de gré à gré': 'Allocated or sold privately', 'Échappe aux procédures collectives': 'Shielded from insolvency proceedings',
     'En attente de votre décision': 'Awaiting your decision', "Dans le patrimoine de l'emprunteur": "In the borrower's estate",
     'Montant': 'Amount', 'Durée': 'Term', 'Actif': 'Asset', 'Immeuble': 'Building', 'Parts de société': 'Company shares', '24 mois': '24 months', '18 mois': '18 months',
-    'Fiducie': 'Security trust', 'Coût annuel HT': 'Annual cost excl. VAT', '€/an': '€/yr', 'sur': 'over'
+    'Fiducie': 'Security trust', 'Coût annuel HT': 'Annual cost excl. VAT', '€/an': '€/yr', 'sur': 'over',
+    'En amont': 'Beforehand', 'Bris de covenant détecté, alerte du prêteur': 'Covenant breach detected, lender alerted', 'Activation de la sûreté': 'Enforcement of the security',
+    'Transfert de propriété': 'Transfer of ownership', "Vente de l'actif, recouvrement": 'Asset sale, recovery', 'Vente judiciaire, recouvrement': 'Court-ordered sale, recovery',
+    'M+1,5': 'M+1.5', '36 mois': '36 months', 'SÛRETÉ RÉELLE CLASSIQUE': 'STANDARD SECURITY INTEREST',
+    'Voir le détail des étapes': 'See the steps in detail', 'Masquer le détail des étapes': 'Hide the steps',
+    'Procédure collective · * moyennes constatées': 'Insolvency proceedings · * observed averages',
+    'Étape précédente': 'Previous step', 'Étape suivante': 'Next step',
+    'Touchez une ligne pour afficher le détail.': 'Tap a row to see the details.', 'Estimation pour': 'Estimate for', 'FIDUCIE-SÛRETÉ': 'SECURITY TRUST'
   };
+  function MOBILE() { return !!(window.matchMedia && matchMedia('(max-width:767px)').matches); }
   function lpT(s) { return enCours() && LP_EN[s] ? LP_EN[s] : s; }
   function lpEur(n) { return ofEur(n); }
   function lpNum(n) { var v = Math.round(n); return enCours() ? v.toLocaleString('en-GB') : v.toLocaleString('fr-FR').replace(/[  ]/g, ' '); }
@@ -2010,7 +2032,36 @@
       + '[data-cv-px-row]{transition:background-color 200ms}[data-cv-px-row].cv-px-on{background-color:#E8F4F0}'
       + '[data-cv-lfq-r]{display:grid;grid-template-rows:0fr;transition:grid-template-rows 350ms cubic-bezier(.2,0,0,1)}[data-cv-lfq-r]>*{overflow:hidden;min-height:0}'
       + '.cv-lfq-on [data-cv-lfq-r]{grid-template-rows:1fr}.cv-lfq-on [data-cv-lfq-x]{transform:rotate(45deg)}[data-cv-lfq-x]{transition:transform 300ms cubic-bezier(.3,0,0,1)}'
-      + '@media (max-width:767px){[data-cv-tf-ph]:not(.cv-tf-cur){display:none}[data-cv-tf-box]{height:156px!important}}'
+      + '.cv-tf-nav,.cv-px-plus,.cv-px-m,.cv-px-hint,.cv-px-est-m{display:none}'
+      + '.cv-pt-sin .cv-ch-tt,.cv-pt-bone .cv-ch-tt{row-gap:20px}'
+      + '.cv-pt-bone .cv-ch-in{row-gap:56px}.cv-pt-bone .cv-ch-grid{gap:40px 32px}.cv-pt-bone .cv-ch-it{padding-left:20px;row-gap:10px}'
+      + '.cv-pt-bone .cv-ch-v{font-size:52px}.cv-pt-bone .cv-ch-u{font-size:24px;margin-left:4px}.cv-pt-bone .cv-ch-d{line-height:1.45;max-width:none}'
+      + '@media (max-width:767px){.cv-pt-bone .cv-ch-in{padding:64px 20px}.cv-pt-bone .cv-ch-grid{gap:32px 20px}.cv-pt-bone .cv-ch-v{font-size:40px}}'
+      + '[data-cv-lfq-r]>*{padding-top:0!important;padding-bottom:0!important}[data-cv-lfq-r]>*>:last-child{padding-bottom:24px}'
+      + '@media (max-width:767px){'
+      + '.cv-pt-phs{display:none!important}.cv-tf-nav{display:flex;flex-direction:column;gap:14px;order:-1}'
+      + '.cv-pt-pcol>div>.cv-btn-vert,.cv-pt-hd2>div>.cv-btn-vert{display:inline-flex}'
+      + '.cv-pt-st{row-gap:8px}.cv-pt-st-t{font-size:24px}.cv-pt-st-b{font-size:15px}'
+      + '.cv-px-bar{margin:-28px -20px 0!important;padding:10px 20px!important;background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #DCE2DF}'
+      + '.cv-px-hint{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:13px;color:rgba(8,20,18,.62)}'
+      + '.cv-px-head{box-shadow:0 6px 12px -8px rgba(8,20,18,.18)}'
+      + '.cv-px-hc1{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;column-gap:8px;border-left:0!important}.cv-px-hc1 .cv-px-lbl{display:none}'
+      + '.cv-px-hc1 .cv-px-champ{flex:0 0 46%;height:40px}.cv-px-eur{padding:0 10px!important;font-size:14px!important}'
+      + '.cv-px-ps{flex:1;min-width:0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.cv-px-ps::-webkit-scrollbar{display:none}.cv-px-p{flex:none;height:32px!important}'
+      + '.cv-px-hc1+.cv-px-hc{border-left:0}.cv-px-hc{row-gap:4px!important}.cv-px-from{font-size:11px!important}'
+      + '.cv-px-pr{display:flex;flex-direction:column;gap:4px}.cv-px-ht{font-size:11px!important;line-height:1.3;letter-spacing:0}'
+      + '.cv-px-est{flex-wrap:nowrap!important}.cv-px-est-t{display:none}.cv-px-est-m{display:block;font-size:12px;line-height:1.4}.cv-px-est .cv-offres-cta{flex:none;height:36px;padding:0 12px;font-size:13px}'
+      + '[data-cv-px-row]{cursor:pointer}[data-cv-px-row] .cv-px-ex{display:none!important}[data-cv-px-row] .cv-px-l+.cv-px-c{border-left:0}'
+      + '.cv-px-l{flex-direction:row!important;justify-content:space-between;align-items:center;column-gap:12px}'
+      + '.cv-px-plus{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid #DCE2DF;border-radius:4px;background:#fff;font-size:15px;font-weight:400;line-height:1;transition:transform 300ms cubic-bezier(.3,0,0,1)}'
+      + '.cv-px-on .cv-px-plus{transform:rotate(45deg)}'
+      + '.cv-px-sc{column-gap:3px!important}.cv-px-sq{width:11px!important;height:11px!important;border-radius:2px!important}'
+      + '.cv-px-m{display:grid;grid-column:1 / -1;grid-template-rows:0fr;transition:grid-template-rows 350ms cubic-bezier(.2,0,0,1)}.cv-px-m>div{overflow:hidden;min-height:0}.cv-px-on .cv-px-m{grid-template-rows:1fr}'
+      + '.cv-px-mi{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}.cv-px-md{font-size:13px;line-height:1.5;color:rgba(8,20,18,.62)}'
+      + '.cv-px-mb{display:flex;flex-direction:column;gap:6px;padding:12px;background:#fff;border:1px solid #DCE2DF;border-radius:4px}'
+      + '.cv-px-mk{font-family:"JetBrains Mono","SF Mono",monospace;font-size:10px;letter-spacing:.1em;color:#24826B}'
+      + '.cv-px-mt{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.55;color:rgba(8,20,18,.62)}'
+      + '}'
       + '@media (prefers-reduced-motion:reduce){[data-cv-race] *,[data-cv-tf] *,[data-cv-cmp] *{transition:none!important}}';
     document.head.appendChild(s);
   }
@@ -2020,7 +2071,7 @@
       if (box.hasAttribute('data-cv-pret')) return; box.setAttribute('data-cv-pret', '');
       lpCss();
       var ctx = { tab: 1, vu: false, tick: 0 };
-      var api = illuProtection(box, ctx, box.getAttribute('data-cv-photo') || '', { loop: true, fixe: true });
+      var api = illuProtection(box, ctx, box.getAttribute('data-cv-photo') || '', { loop: true, fixe: true, compact: MOBILE() });
       watch(box.parentNode, 0, function (v) { ctx.vu = v; });
       api.montre();
     });
@@ -2088,11 +2139,65 @@
         o.lpT = lpT_; o.clT = clT;
         el._rc = o;
       }
+      /* Version mobile (maquette « Constat Course Mobile ») : deux barres, axe en mois, détail des étapes dépliable. */
+      var RM_LP = [['En amont', 'Bris de covenant détecté, alerte du prêteur'], ['En amont', 'Activation de la sûreté'], ['M+1,5', 'Transfert de propriété'], ['M+5', "Vente de l'actif, recouvrement"]];
+      var RM_CL = [['M0', 'Gel des droits des créanciers'], ['M+8', "Période d'observation"], ['M+18', 'Liquidation'], ['M+30', 'Vente judiciaire, recouvrement']];
+      function mp(m) { return (m + 3) / 39 * 100; }
+      function construireM() {
+        mode = 'm';
+        var P = mp(0).toFixed(2), FIG = OF_DISP + 'font-size:34px;line-height:1;letter-spacing:-.02em;font-feature-settings:\'tnum\' 1;white-space:nowrap;';
+        var TRAIT = '<span style="' + A + 'left:' + P + '%;top:-6px;bottom:-6px;border-left:1.5px dashed #C24A4D"></span>';
+        var BAR = 'position:relative;height:22px;background:#E6E3DD;border-radius:2px', TETE = 'display:flex;justify-content:space-between;align-items:flex-end;gap:12px', COL = 'display:flex;flex-direction:column;';
+        function liste(l, lp) {
+          return '<div style="position:relative;' + COL + 'gap:12px;padding-left:20px"><span style="' + A + 'left:4px;top:6px;bottom:6px;width:1px;background:' + (lp ? 'rgba(36,130,107,.35)' : '#C5CCC8') + '"></span>'
+            + l.map(function (s, i) {
+              return '<div style="position:relative;' + COL + 'gap:2px"><span style="' + A + 'left:-20px;top:4px;width:9px;height:9px;border-radius:50%;box-sizing:border-box;background:' + (lp ? (i < 2 ? 'rgba(36,130,107,.35)' : '#24826B') : '#fff') + ';border:1.5px solid ' + (lp ? '#24826B' : '#97A099') + '"></span>'
+                + '<span style="' + MONO + 'font-size:11px;color:' + (lp ? '#18594A' : 'rgba(8,20,18,.4)') + '">' + lpT(s[0]) + '</span><span style="font-size:13px;line-height:1.4' + (lp ? '' : ';color:rgba(8,20,18,.62)') + '">' + esc(lpT(s[1])) + '</span></div>';
+            }).join('') + '</div>';
+        }
+        el.style.cssText = 'width:100%;box-sizing:border-box;padding:20px;background:#F5F7F5;border:1px solid #DCE2DF;display:flex;flex-direction:column;gap:22px;color:#081412;font-family:Inter,sans-serif';
+        el.innerHTML = '<div style="' + COL + 'gap:12px"><div style="' + TETE + '">' + (logo ? '<img src="' + esc(logo) + '" alt="Loan Protection" style="height:16px;margin-bottom:3px;width:auto;display:block">' : '<span style="font-size:15px;font-weight:500">Loan Protection</span>')
+          + '<span style="' + FIG + 'color:#24826B"><span data-rm-lm>0</span> <span style="font-size:14px">' + lpT('mois*') + '</span></span></div>'
+          + '<div style="' + BAR + '"><div data-rm-pre style="' + A + 'left:' + mp(-2).toFixed(2) + '%;top:0;bottom:0;width:0;background:rgba(36,130,107,.35);border-radius:2px 0 0 2px"></div><div data-rm-lw style="' + A + 'left:' + P + '%;top:0;bottom:0;width:0;background:#24826B;border-radius:0 2px 2px 0"></div>' + TRAIT + '</div>'
+          + '<span data-rm-lout style="font-size:13px;font-weight:500;color:#24826B;opacity:0;transition:opacity 400ms">' + lpT('95 % de recouvrement') + '</span></div>'
+          + '<div style="' + COL + 'gap:12px"><div style="' + TETE + '"><span style="font-size:15px;font-weight:500;line-height:1.25">' + (enCours() ? lpT('Sûreté réelle classique') : 'Sûreté réelle<br>classique') + '</span>'
+          + '<span style="' + FIG + 'color:#6E7873"><span data-rm-cm>0</span> <span style="font-size:14px">' + lpT('mois*') + '</span></span></div>'
+          + '<div style="' + BAR + '"><div data-rm-cw style="' + A + 'left:' + P + '%;top:0;bottom:0;width:0;background:repeating-linear-gradient(135deg,#97A099 0 3px,#C5CCC8 3px 7px);border-radius:0 2px 2px 0"></div>' + TRAIT + '</div>'
+          + '<div style="position:relative;height:14px;' + MONO + 'font-size:10px;color:rgba(8,20,18,.4)">' + [[0, 'M0'], [12, '12'], [24, '24'], [36, lpT('36 mois')]].map(function (a, i) { return '<span style="' + A + 'left:' + mp(a[0]).toFixed(2) + '%;top:0;transform:translateX(' + (i === 3 ? '-100%' : '-50%') + ');white-space:nowrap' + (i ? '' : ';color:#C24A4D') + '">' + a[1] + '</span>'; }).join('') + '</div>'
+          + '<span data-rm-cout style="font-size:13px;font-weight:500;color:#C24A4D;opacity:0;transition:opacity 400ms">' + lpT('40 à 60 % de recouvrement') + '</span></div>'
+          + '<div style="' + COL + 'border-top:1px solid #DCE2DF"><button type="button" data-rm-tog aria-expanded="false" style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;height:48px;padding:0;background:none;border:0;font:inherit;font-size:14px;font-weight:500;color:#081412;cursor:pointer;text-align:left"><span data-rm-togl>' + lpT('Voir le détail des étapes') + '</span>'
+          + '<span data-rm-x style="flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid #DCE2DF;border-radius:4px;background:#fff;font-size:16px;line-height:1;transition:transform 300ms cubic-bezier(.3,0,0,1)">+</span></button>'
+          + '<div data-rm-det style="display:grid;grid-template-rows:0fr;transition:grid-template-rows 400ms cubic-bezier(.2,0,0,1)"><div style="overflow:hidden;min-height:0"><div style="' + COL + 'gap:20px;padding:4px 0 8px">'
+          + '<div style="' + COL + 'gap:10px"><span style="' + MONO + 'font-size:10px;letter-spacing:.1em;color:#24826B">LOAN PROTECTION</span>' + liste(RM_LP, 1) + '</div>'
+          + '<div style="' + COL + 'gap:10px"><span style="' + MONO + 'font-size:10px;letter-spacing:.1em;color:rgba(8,20,18,.4)">' + lpT('SÛRETÉ RÉELLE CLASSIQUE') + '</span>' + liste(RM_CL, 0) + '</div>'
+          + '</div></div></div></div>'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;border-top:1px solid #DCE2DF"><span style="display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.4;color:rgba(8,20,18,.4)"><span style="flex:none;width:0;height:12px;border-left:1.5px dashed #C24A4D"></span>' + lpT('Procédure collective · * moyennes constatées') + '</span>'
+          + '<button type="button" data-rc-replay style="flex:none;font:inherit;font-size:12px;height:36px;padding:0 12px;border:1px solid #DCE2DF;border-radius:4px;background:#fff;cursor:pointer;color:#081412">' + lpT('↻ Rejouer') + '</button></div>';
+        $('[data-rc-replay]', el).addEventListener('click', jouer);
+        var tog = $('[data-rm-tog]', el), ouvert = false;
+        tog.addEventListener('click', function () {
+          ouvert = !ouvert; tog.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+          txt($('[data-rm-togl]', el), lpT(ouvert ? 'Masquer le détail des étapes' : 'Voir le détail des étapes'));
+          $('[data-rm-x]', el).style.transform = ouvert ? 'rotate(45deg)' : 'none';
+          $('[data-rm-det]', el).style.gridTemplateRows = ouvert ? '1fr' : '0fr';
+        });
+      }
+      function renduM() {
+        var pre = clamp(t / 300), m = 36 * clamp((t - 300) / 3000), ml = Math.min(m, 5);
+        $('[data-rm-pre]', el).style.width = (pre * (mp(0) - mp(-2))).toFixed(2) + '%';
+        txt($('[data-rm-lm]', el), String(Math.round(ml)));
+        $('[data-rm-lw]', el).style.width = (ml / 39 * 100).toFixed(2) + '%';
+        $('[data-rm-lout]', el).style.opacity = m >= 5 ? '1' : '0';
+        txt($('[data-rm-cm]', el), m >= 36 ? lpT('12 à 36') : String(Math.round(m)));
+        $('[data-rm-cw]', el).style.width = (m / 39 * 100).toFixed(2) + '%';
+        $('[data-rm-cout]', el).style.opacity = m >= 36 ? '1' : '0';
+      }
       function pct(v) { return v.toFixed(2) + '%'; }
       function rendu() {
         var w = el.clientWidth, compact = w - 80 < 640;
-        if (compact !== mode) construire(compact);
-        var o = el._rc, k = o.k, pad = compact ? 20 : 40, inner = w - 2 * pad;
+        if (compact) { if (mode !== 'm') construireM(); renduM(); return; }
+        if (mode !== false) construire(false);
+        var o = el._rc, k = o.k, pad = 40, inner = w - 2 * pad;
         var trackW = compact ? inner : Math.max(200, inner - 180 - 210 - 56);
         var P = compact ? 20 : 24, span = 100 - P, end = P + 5 / 36 * span;
         var x = 100 * clamp((t - RC_T0) / RC_RUN), xL = Math.min(x, end), hit = x >= P;
@@ -2152,12 +2257,30 @@
       if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
       lpCss();
       var modes = $$('[data-cv-tf-mode]', root), mid = $('[data-cv-tf-mid]', root), asset = $('[data-cv-tf-asset]', root), st = $('[data-cv-tf-st]', root);
-      var boxes = $$('[data-cv-tf-box]', root), phs = $$('[data-cv-tf-ph]', root), mode = 'agency', phase = 0, pause = false, vu = false;
+      var boxes = $$('[data-cv-tf-box]', root), phs = $$('[data-cv-tf-ph]', root), mode = 'agency', phase = 0, pause = false, vu = false, tt = 0, cle = '';
+      // Navigation mobile (maquette 393 px) : 4 barres de progression, compteur, flèches, texte de la phase ; les textes viennent des phases de la page.
+      var nav = null, CH = 'width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+      var BT = 'width:44px;height:44px;display:grid;place-items:center;padding:0;background:none;border:1px solid rgba(255,255,255,.24);border-radius:4px;color:#fff;cursor:pointer';
+      if (boxes[0] && phs.length) {
+        nav = document.createElement('div'); nav.className = 'cv-tf-nav';
+        nav.innerHTML = '<div style="display:grid;grid-template-columns:repeat(' + phs.length + ',minmax(0,1fr));gap:6px">' + phs.map(function (p) {
+          var tl = $('.cv-pt-ph-t', p);
+          return '<button type="button" data-tfn-b aria-label="' + esc(tl ? tl.textContent : '') + '" style="height:24px;padding:0;background:none;border:0;cursor:pointer;display:flex;align-items:center"><span style="position:relative;display:block;width:100%;height:3px;background:rgba(255,255,255,.18);overflow:hidden"><span data-tfn-f style="position:absolute;left:0;top:0;bottom:0;width:0;background:#E0FEB3;transition:width 100ms linear"></span></span></button>';
+        }).join('') + '</div>'
+          + '<div data-tfn-z style="min-height:168px"><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span data-tfn-n style="' + OF_MONO + 'font-size:11px;letter-spacing:.06em;color:#E0FEB3"></span>'
+          + '<div style="display:flex;gap:8px"><button type="button" data-tfn-prev aria-label="' + lpT('Étape précédente') + '" style="' + BT + '"><svg ' + CH + '><path d="m15 18-6-6 6-6"/></svg></button><button type="button" data-tfn-next aria-label="' + lpT('Étape suivante') + '" style="' + BT + '"><svg ' + CH + '><path d="m9 18 6-6-6-6"/></svg></button></div></div>'
+          + '<div data-tfn-c style="display:flex;flex-direction:column;gap:8px"><span data-tfn-t style="' + OF_DISP + 'font-size:22px;line-height:1.2;letter-spacing:-.01em"></span><span data-tfn-p style="font-size:14px;line-height:1.55;color:rgba(255,255,255,.72)"></span></div></div></div>';
+        boxes[0].parentNode.parentNode.appendChild(nav);
+      }
+      function mob() { return innerWidth < 768; }
+      function aller(i) { phase = (i + phs.length) % phs.length; tt = 0; rendu(); }
       function placer(i) {
         var b = boxes[i]; if (!b || !asset) return;
-        if (innerWidth >= 768) css(asset, { left: (b.offsetLeft + (b.offsetWidth - asset.offsetWidth) / 2) + 'px', top: (b.offsetTop + 96) + 'px' });
-        else css(asset, { left: (b.offsetLeft + 16) + 'px', top: (b.offsetTop + b.offsetHeight - asset.offsetHeight - 14) + 'px' });
+        if (!mob()) css(asset, { left: (b.offsetLeft + (b.offsetWidth - asset.offsetWidth) / 2) + 'px', top: (b.offsetTop + 96) + 'px' });
+        else css(asset, { left: (b.offsetLeft + 16) + 'px', top: (b.offsetTop + 58) + 'px' });
       }
+      function barres() { if (nav) $$('[data-tfn-f]', nav).forEach(function (f, i) { f.style.width = (i < phase ? 100 : i === phase ? Math.min(100, tt / duree() * 100) : 0) + '%'; }); }
+      function duree() { return mob() ? 4500 : 2600; }
       function rendu() {
         var isF = mode === 'fiducie', midOn = isF || phase === 1 || phase === 2;
         root.classList.toggle('cv-tf-fid', isF);
@@ -2169,27 +2292,44 @@
         }
         placer(phase === 3 ? 2 : isF ? 1 : 0);
         phs.forEach(function (p, i) { p.classList.toggle('cv-tf-cur', i === phase); p.classList.toggle('cv-tf-past', i <= phase); });
+        if (nav && phs[phase]) {
+          var p = phs[phase], w = $('.cv-pt-ph-w', p), tl = $('.cv-pt-ph-t', p), bd = $(isF ? '.cv-pt-ph-b .cv-tf-f' : '.cv-pt-ph-b .cv-tf-a', p) || $('.cv-pt-ph-b', p);
+          txt($('[data-tfn-n]', nav), '0' + (phase + 1) + ' / 0' + phs.length + ' · ' + (w ? w.textContent : ''));
+          txt($('[data-tfn-t]', nav), tl ? tl.textContent : ''); txt($('[data-tfn-p]', nav), bd ? bd.textContent : '');
+          if (cle !== mode + phase) { cle = mode + phase; var c = $('[data-tfn-c]', nav); c.style.animation = 'none'; void c.offsetWidth; if (!REDUCE) c.style.animation = 'lpIn 400ms cubic-bezier(.2,0,0,1) both'; }
+          barres();
+        }
       }
       modes.forEach(function (b) {
         if (b.tagName === 'A') b.setAttribute('href', '#');
         b.setAttribute('role', 'button');
-        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mode = b.getAttribute('data-cv-tf-mode'); phase = 0; rendu(); });
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mode = b.getAttribute('data-cv-tf-mode'); aller(0); });
       });
       phs.forEach(function (p, i) {
         if (p.tagName === 'A') p.setAttribute('href', '#');
         p.setAttribute('role', 'button');
-        p.addEventListener('click', function (e) {
-          e.preventDefault(); e.stopPropagation();
-          phase = innerWidth < 768 && i === phase ? (phase + 1) % 4 : i; pause = true; rendu();
-        });
+        p.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pause = true; aller(i); });
       });
+      if (nav) {
+        $$('[data-tfn-b]', nav).forEach(function (b, i) { b.addEventListener('click', function () { aller(i); }); });
+        $('[data-tfn-prev]', nav).addEventListener('click', function () { aller(phase - 1); });
+        $('[data-tfn-next]', nav).addEventListener('click', function () { aller(phase + 1); });
+        var z = $('[data-tfn-z]', nav), x0 = 0;
+        z.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+        z.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) aller(phase + (dx < 0 ? 1 : -1)); }, { passive: true });
+      }
       root.addEventListener('mouseenter', function () { pause = true; });
       root.addEventListener('mouseleave', function () { pause = false; });
       watch(root, 0.2, function (v) { vu = v; });
       addEventListener('resize', rendu);
       if (asset) asset.style.position = 'absolute';
       rendu();
-      if (!REDUCE) setInterval(function () { if (vu && !pause && !document.hidden) { phase = (phase + 1) % 4; rendu(); } }, 2600);
+      // En mobile le défilement automatique continue (pas de survol) ; en desktop il s'arrête au survol.
+      if (!REDUCE) setInterval(function () {
+        if (!vu || document.hidden || (pause && !mob())) return;
+        tt += 100;
+        if (tt >= duree()) aller(phase + 1); else barres();
+      }, 100);
     });
   }
 
@@ -2211,6 +2351,27 @@
         ni.setAttribute('aria-label', enCours() ? 'Financing amount in euros' : 'Montant du financement en euros'); inw.appendChild(ni);
       }
       var inp = $('[data-cv-px-in]', root), wrap = inp && inp.closest('[data-cv-px-champ]'), presets = $$('[data-cv-px-p]', root);
+      if (inp) inp.setAttribute('placeholder', lpT('Montant'));
+      // Compléments mobiles (maquette 393 px) : indication, estimation courte, « + » et détail dépliable par ligne.
+      var tab = $('.cv-px-tab', root), estT = $('.cv-px-est-t', root);
+      if (tab && !$('.cv-px-hint', root)) {
+        var hint = document.createElement('div'); hint.className = 'cv-px-hint';
+        hint.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#24826B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg><span>' + lpT('Touchez une ligne pour afficher le détail.') + '</span>';
+        tab.parentNode.insertBefore(hint, tab);
+      }
+      if (estT && !$('.cv-px-est-m', root)) {
+        var em = document.createElement('span'); em.className = 'cv-px-est-m';
+        em.innerHTML = lpT('Estimation pour') + ' <strong data-cv-px-amt style="font-weight:600"></strong>';
+        estT.parentNode.insertBefore(em, estT);
+      }
+      $$('[data-cv-px-row]', root).forEach(function (r) {
+        var l = $('.cv-px-l', r), def = $('.cv-px-def', r), cs = $$('.cv-px-c', r);
+        if (!l || $('.cv-px-m', r)) return;
+        var plus = document.createElement('span'); plus.className = 'cv-px-plus'; plus.setAttribute('aria-hidden', 'true'); plus.textContent = '+'; l.appendChild(plus);
+        var h = def ? '<span class="cv-px-md">' + def.innerHTML + '</span>' : '';
+        cs.forEach(function (c, k) { var sb = $('.cv-px-sub', c); if (sb) h += '<div class="cv-px-mb"><span class="cv-px-mk">' + (k ? lpT('FIDUCIE-SÛRETÉ') : 'AGENCY') + '</span><span class="cv-px-mt">' + sb.innerHTML + '</span></div>'; });
+        var m = document.createElement('div'); m.className = 'cv-px-m'; m.innerHTML = '<div><div class="cv-px-mi">' + h + '</div></div>'; r.appendChild(m);
+      });
       var outA = $$('[data-cv-px-a]', root), outF = $$('[data-cv-px-f]', root), outM = $$('[data-cv-px-amt]', root);
       var amt = +(root.getAttribute('data-cv-px') || 1500000) || 1500000, edit = false;
       function rendu() {
