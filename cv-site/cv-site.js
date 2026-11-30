@@ -1638,7 +1638,8 @@
     { at: 1300, label: 'Facture entreprise gros œuvre', cat: 'Fournisseur', date: '12/10 · 11:40', amt: -96500 },
     { at: 2100, label: 'Virement sortant — SAS Holding Martin', cat: 'Non autorisé', date: '12/10 · 14:02', amt: -60000, flag: true }
   ];
-  function illuProtection(box, ctx, photo) {
+  function illuProtection(box, ctx, photo, opt) {
+    opt = opt || {};
     var t = 0, mini = false, vu = 0, pause = false, wrap = box.parentNode;
     box.innerHTML = '<div data-lp-card style="transition:filter 500ms">'
       + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 20px;border-bottom:1px solid #DCE2DF"><div style="display:flex;gap:12px;align-items:center;min-width:0"><div style="width:36px;height:36px;flex:none;background:#F5F7F5;border:1px solid #DCE2DF;display:grid;place-items:center;' + OF_MONO + 'font-size:10px;' + OF_T2 + '">BQ</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:500">SCCV Les Terrasses du Parc</span><span style="' + OF_MONO + 'font-size:11px;' + OF_T3 + '">' + ofT('Compte courant · FR76 •••• •••• 4821') + '</span></div></div>'
@@ -1656,7 +1657,7 @@
     css(zone, { position: 'absolute', display: 'none', placeItems: 'center', padding: '0 24px', pointerEvents: 'none' });
     zone.innerHTML = '<div style="position:relative;width:100%;max-width:440px"><div data-lp-alerte style="transition:transform 560ms cubic-bezier(.34,1.45,.64,1),opacity 200ms">'
       + '<div style="position:relative;width:100%;background:#081412;color:#fff;border-radius:4px;box-shadow:0 24px 64px rgba(8,20,18,.45);animation:lpBump 650ms cubic-bezier(.3,0,0,1) both">'
-      + '<div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1)"><span style="width:8px;height:8px;border-radius:50%;background:#E86A5B;animation:lpPulse 1.6s infinite;flex:none"></span><span style="font-size:12px;color:rgba(255,255,255,.8);flex:1">' + ofT('Bris de covenant détecté · virement non autorisé') + '</span><a href="#" data-lp-fermer class="cv-lp-x" aria-label="' + ofT("Réduire l'alerte") + '" style="flex:none;width:28px;height:28px;margin:-4px -8px -4px 0;display:grid;place-items:center;border-radius:4px;color:rgba(255,255,255,.6)">' + OF_X + '</a></div>'
+      + '<div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.1)"><span style="width:8px;height:8px;border-radius:50%;background:#E86A5B;animation:lpPulse 1.6s infinite;flex:none"></span><span style="font-size:12px;color:rgba(255,255,255,.8);flex:1">' + ofT('Bris de covenant détecté · virement non autorisé') + '</span>' + (opt.fixe ? '<span style="' + OF_MONO + 'font-size:11px;color:rgba(255,255,255,.5)">14:02</span>' : '<a href="#" data-lp-fermer class="cv-lp-x" aria-label="' + ofT("Réduire l'alerte") + '" style="flex:none;width:28px;height:28px;margin:-4px -8px -4px 0;display:grid;place-items:center;border-radius:4px;color:rgba(255,255,255,.6)">' + OF_X + '</a>') + '</div>'
       + '<div style="display:flex;gap:14px;padding:16px 18px;align-items:flex-start">' + (photo ? '<img src="' + esc(photo) + '" alt="Arthur Bertin, ' + ofT('Équipe Covalt') + '" width="44" height="44" style="width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;display:block">' : '')
       + '<div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px;font-weight:500">Arthur Bertin <span style="font-weight:400;color:rgba(255,255,255,.55)">· ' + ofT('Équipe Covalt') + '</span></span><span style="' + OF_MONO + 'font-size:11px;color:rgba(255,255,255,.5)">14:09</span></div>'
       + '<span style="font-size:13px;line-height:1.5;color:rgba(255,255,255,.86);animation:lpIn 500ms both">' + ofT('Un virement non autorisé de 60 000 € vers une société liée vient de faire passer la trésorerie sous le seuil contractuel de 150 000 €. Que souhaitez-vous faire ?') + '</span>'
@@ -1707,7 +1708,10 @@
     wrap.addEventListener('mouseenter', function () { pause = true; });
     wrap.addEventListener('mouseleave', function () { pause = false; });
     rendu();
-    clock(function () { return ctx.tab === 1 && ctx.vu && !pause && t < 8900; }, function () { t += 100; rendu(); });
+    // opt.loop (hero Loan Protection) : la séquence de 9 s recommence en boucle, sans dépendre d'un onglet.
+    clock(function () { return (opt.loop || ctx.tab === 1) && ctx.vu && !pause && (opt.loop || t < 8900); }, function () {
+      t += 100; if (opt.loop && t >= 9000) { t = 0; mini = false; montre = -1; } rendu();
+    });
     return { montre: function () { t = REDUCE ? 8900 : 0; mini = false; montre = -1; rendu(); }, cache: function () {}, tick: function () {}, bloque: function () { return false; } };
   }
 
@@ -1959,6 +1963,359 @@
     });
   }
 
-  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* ---------- Page Loan Protection ----------
+     [data-cv-illu="compte"] : compte en temps réel du hero (séquence de 9 s en boucle, pause au survol).
+     [data-cv-race] : course « procédure classique / Loan Protection » (3,6 s, une fois à l'écran ; bouton Rejouer).
+     [data-cv-steps] : frise des 4 étapes qui se remplit au défilement.
+     [data-cv-tf] : schéma du transfert de propriété (Agency / Fiducie, 4 phases toutes les 2,6 s).
+     [data-cv-px] : tableau des offres (montant, tarifs indicatifs, filtre « Différences clés », lignes dépliables).
+     [data-cv-cmp] : illustration du coût annuel comparé (2 exemples, toutes les 3,4 s).
+     [data-cv-lfq] : FAQ (première question ouverte). */
+  var LP_EN = {
+    'SIGNATURE': 'SIGNING', 'PROCÉDURE COLLECTIVE': 'INSOLVENCY PROCEEDINGS', 'DÉLAI DEPUIS LA PROCÉDURE COLLECTIVE': 'TIME SINCE INSOLVENCY PROCEEDINGS',
+    'mois*': 'months*', '95 % de recouvrement': '95% recovery', '40 à 60 % de recouvrement': '40 to 60% recovery', 'Sûreté réelle classique': 'Standard security interest',
+    'Activation & transfert de propriété': 'Enforcement & transfer of ownership', 'Bris de covenant': 'Covenant breach', 'Bris': 'Breach',
+    "Vente de l'actif": 'Asset sale', 'Vente': 'Sale', 'Recouvrement': 'Recovery', '12 à 36': '12 to 36',
+    'Gel des droits des créanciers': "Creditors' rights frozen", 'Gel des droits': 'Rights frozen', "Période d'observation": 'Observation period', 'Observation': 'Observation',
+    'Liquidation': 'Liquidation', 'Vente judiciaire': 'Court-ordered sale',
+    'Délais comptés à partir de la procédure collective. Moyennes constatées.': 'Timeframes counted from the opening of insolvency proceedings. Observed averages.',
+    '↻ Rejouer': '↻ Replay',
+    'Attribué ou vendu de gré à gré': 'Allocated or sold privately', 'Échappe aux procédures collectives': 'Shielded from insolvency proceedings',
+    'En attente de votre décision': 'Awaiting your decision', "Dans le patrimoine de l'emprunteur": "In the borrower's estate",
+    'Montant': 'Amount', 'Durée': 'Term', 'Actif': 'Asset', 'Immeuble': 'Building', 'Parts de société': 'Company shares', '24 mois': '24 months', '18 mois': '18 months',
+    'Fiducie': 'Security trust', 'Coût annuel HT': 'Annual cost excl. VAT', '€/an': '€/yr', 'sur': 'over'
+  };
+  function lpT(s) { return enCours() && LP_EN[s] ? LP_EN[s] : s; }
+  function lpEur(n) { return ofEur(n); }
+  function lpNum(n) { var v = Math.round(n); return enCours() ? v.toLocaleString('en-GB') : v.toLocaleString('fr-FR').replace(/[  ]/g, ' '); }
+  var lpStyle = false;
+  function lpCss() {
+    if (lpStyle) return; lpStyle = true;
+    ofCss();
+    var s = document.createElement('style');
+    s.textContent = '[data-cv-steps-fill]{width:calc(var(--cv-p,0) * 100%);height:100%;transition:width 120ms linear}'
+      + '@media (max-width:767px){[data-cv-steps-fill]{width:100%;height:calc(var(--cv-p,0) * 100%);transition:height 150ms linear}}'
+      + '[data-cv-step]{opacity:.35;transition:opacity 500ms}[data-cv-step].cv-st-on{opacity:1}.cv-st-on .cv-pt-st-dot{background-color:#24826B;box-shadow:0 0 0 1px #24826B}'
+      + '[data-cv-tf-mid]{transition:background-color 500ms,border-color 500ms}[data-cv-tf-mid].cv-tf-mid-on{background-color:rgba(224,254,179,.08);border-color:rgba(224,254,179,.5)}'
+      + '[data-cv-tf-mode].cv-tf-m-on{background-color:#E0FEB3;color:#081412}[data-cv-tf-ph]{opacity:.55}[data-cv-tf-ph].cv-tf-cur{opacity:1}[data-cv-tf-ph].cv-tf-past{border-top-color:#E0FEB3}'
+      + '[data-cv-px-p].cv-px-p-on{background-color:#24826B;border-color:#24826B;color:#fff}[data-cv-px-flt].cv-px-f-on{background-color:#fff;color:#081412;box-shadow:0 1px 2px rgba(8,20,18,.08)}'
+      + '[data-cv-px-champ]:focus-within{border-color:#24826B}[data-cv-px-champ].cv-px-vide{border-color:#C77700}'
+      + '[data-cv-px-in]{width:100%;height:100%;padding:0 12px;border:0;outline:0;background:transparent;font-family:"Gerstner Programm",sans-serif;font-size:20px;color:#081412}'
+      + '@media (max-width:767px){[data-cv-px-row] .cv-px-c:last-child{border-left:1px solid #DCE2DF}[data-cv-px-in]{font-size:17px}}'
+      + '.cv-tf-f{display:none}.cv-tf-fid .cv-tf-a{display:none}.cv-tf-fid .cv-tf-f{display:inline}'
+      + '[data-cv-tf-asset]{transition:left 900ms cubic-bezier(.3,0,0,1),top 900ms cubic-bezier(.3,0,0,1)}'
+      + '[data-cv-tf-ph]{transition:opacity 300ms,border-color 300ms}'
+      + '.cv-px-diff .cv-px-nd{display:none}'
+      + '[data-cv-px-row] .cv-px-ex{max-height:0;overflow:hidden;transition:max-height 300ms}[data-cv-px-row].cv-px-on .cv-px-ex{max-height:320px}'
+      + '[data-cv-px-row]{transition:background-color 200ms}[data-cv-px-row].cv-px-on{background-color:#E8F4F0}'
+      + '[data-cv-lfq-r]{display:grid;grid-template-rows:0fr;transition:grid-template-rows 350ms cubic-bezier(.2,0,0,1)}[data-cv-lfq-r]>*{overflow:hidden;min-height:0}'
+      + '.cv-lfq-on [data-cv-lfq-r]{grid-template-rows:1fr}.cv-lfq-on [data-cv-lfq-x]{transform:rotate(45deg)}[data-cv-lfq-x]{transition:transform 300ms cubic-bezier(.3,0,0,1)}'
+      + '@media (max-width:767px){[data-cv-tf-ph]:not(.cv-tf-cur){display:none}[data-cv-tf-box]{height:156px!important}}'
+      + '@media (prefers-reduced-motion:reduce){[data-cv-race] *,[data-cv-tf] *,[data-cv-cmp] *{transition:none!important}}';
+    document.head.appendChild(s);
+  }
+
+  function lpCompte() {
+    $$('[data-cv-illu="compte"]').forEach(function (box) {
+      if (box.hasAttribute('data-cv-pret')) return; box.setAttribute('data-cv-pret', '');
+      lpCss();
+      var ctx = { tab: 1, vu: false, tick: 0 };
+      var api = illuProtection(box, ctx, box.getAttribute('data-cv-photo') || '', { loop: true, fixe: true });
+      watch(box.parentNode, 0, function (v) { ctx.vu = v; });
+      api.montre();
+    });
+  }
+
+  /* Course « Le constat » : reprise fidèle du calcul de la maquette (Constat Course). */
+  var RC_STG = [{ m: 0, l: 'Gel des droits des créanciers', s: 'Gel des droits', r: 0 }, { m: 8, l: "Période d'observation", s: 'Observation', r: 1 },
+    { m: 18, l: 'Liquidation', s: 'Liquidation', r: 0 }, { m: 30, l: 'Vente judiciaire', s: 'Vente judiciaire', r: 1 }];
+  var RC_DUR = 3600, RC_RUN = 3000, RC_T0 = 150;
+  var RC_FLAG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>';
+  function course() {
+    $$('[data-cv-race]').forEach(function (el) {
+      if (el.hasAttribute('data-cv-pret')) return; el.setAttribute('data-cv-pret', '');
+      lpCss();
+      var logo = el.getAttribute('data-cv-logo') || '', t = 0, raf, mode = null;
+      var A = 'position:absolute;', MONO = OF_MONO;
+      function div(css, html) { var d = document.createElement('div'); d.style.cssText = css; if (html) d.innerHTML = html; return d; }
+      function construire(compact) {
+        mode = compact;
+        var pad = compact ? 20 : 40;
+        el.innerHTML = '';
+        el.style.cssText = 'width:100%;box-sizing:border-box;padding:' + pad + 'px;background:#F5F7F5;border:1px solid #DCE2DF;display:grid;'
+          + 'grid-template-columns:' + (compact ? 'minmax(0,1fr) auto' : '180px minmax(0,1fr) 210px') + ';grid-template-rows:' + (compact ? 'auto auto 124px auto 104px auto' : '28px 132px 104px auto')
+          + ';column-gap:' + (compact ? 12 : 28) + 'px;color:#081412;font-family:Inter,sans-serif';
+        var G = compact ? { axis: ['1 / 3', 1], lpL: [1, 2], lpF: [2, 2], lpT: ['1 / 3', 3], clL: [1, 4], clF: [2, 4], clT: ['1 / 3', 5], foot: ['1 / -1', 6] }
+          : { axis: [2, 1], lpL: [1, 2], lpF: [3, 2], lpT: [2, 2], clL: [1, 3], clF: [3, 3], clT: [2, 3], foot: ['1 / -1', 4] };
+        var hp = compact ? 16 : 0, bt = 'border-top:1px solid #DCE2DF;', figAl = compact ? 'flex-end' : 'flex-start', figS = compact ? 26 : 34;
+        function cell(k, css) { var d = div('grid-column:' + G[k][0] + ';grid-row:' + G[k][1] + ';' + css); el.appendChild(d); return d; }
+        var o = {};
+        o.axis = cell('axis', 'position:relative;height:28px;' + MONO + 'font-size:10px;letter-spacing:.06em');
+        o.sig = div(A + 'left:0;top:0;color:rgba(8,20,18,.4)'); o.sig.textContent = lpT('SIGNATURE'); o.axis.appendChild(o.sig);
+        o.axLine = div(A + 'top:0;bottom:0;border-left:1.5px dashed #C24A4D;transition:opacity 300ms'); o.axis.appendChild(o.axLine);
+        o.axLbl = div(A + 'top:0;transform:translateX(8px);white-space:nowrap;color:#C24A4D;transition:opacity 300ms'); o.axLbl.textContent = lpT('PROCÉDURE COLLECTIVE'); o.axis.appendChild(o.axLbl);
+        if (!compact) { var h = div('grid-column:3;grid-row:1;' + MONO + 'font-size:10px;letter-spacing:.04em;line-height:1.3;color:rgba(8,20,18,.4)'); h.textContent = lpT('DÉLAI DEPUIS LA PROCÉDURE COLLECTIVE'); el.appendChild(h); }
+        cell('lpL', 'display:flex;align-items:center;' + bt + 'padding-top:' + hp + 'px').innerHTML = logo ? '<img src="' + esc(logo) + '" alt="Loan Protection" style="height:' + (compact ? 22 : 28) + 'px;width:auto;display:block">' : '<span style="font-size:15px;font-weight:500">Loan Protection</span>';
+        var lpF = cell('lpF', 'display:flex;flex-direction:column;justify-content:center;align-items:' + figAl + ';gap:4px;' + bt + 'padding-top:' + hp + 'px');
+        lpF.innerHTML = '<span style="' + OF_DISP + 'font-size:' + figS + 'px;line-height:1;letter-spacing:-.02em;color:#24826B;white-space:nowrap"><span data-rc-lm>0</span> <span style="font-size:15px">' + lpT('mois*') + '</span></span><span data-rc-lout style="font-size:13px;font-weight:500;color:#24826B;transition:opacity 400ms;white-space:nowrap">' + lpT('95 % de recouvrement') + '</span>';
+        var k = compact ? { ly: 44, hy: 37, sty: 52, lpill: 0, cpill: 6 } : { ly: 52, hy: 45, sty: 60, lpill: 2, cpill: 14 };
+        o.k = k;
+        var lpT_ = cell('lpT', 'position:relative;border-top:' + (compact ? 'none' : '1px solid #DCE2DF'));
+        lpT_.innerHTML = '<div style="' + A + 'left:0;right:0;top:' + (k.ly - 2) + 'px;height:6px;background:#DFDCD6"></div>'
+          + '<div data-rc-lsw style="' + A + 'left:0;top:' + (k.ly - 2) + 'px;height:6px;background:#24826B"></div>'
+          + '<div data-rc-line style="' + A + 'top:0;bottom:0;border-left:1.5px dashed #C24A4D;transition:opacity 300ms;z-index:2"></div>'
+          + '<div data-rc-blk style="' + A + 'background:#24826B;color:#fff;border-radius:2px;overflow:hidden;display:flex;align-items:center;justify-content:center;z-index:3"><span data-rc-blbl style="font-size:10px;line-height:1.2;text-align:center;padding:0 6px;transition:opacity 300ms">' + esc(lpT('Activation & transfert de propriété')) + '</span></div>'
+          + '<div data-rc-bris style="' + A + 'display:flex;flex-direction:column;align-items:flex-end;transform:translateX(-100%) translateX(1px);transition:opacity 300ms;z-index:3"><span style="width:1px;height:14px;background:#24826B"></span><span style="font-size:' + (compact ? 11 : 13) + 'px;white-space:nowrap;padding-top:4px;color:#18594A">' + lpT(compact ? 'Bris' : 'Bris de covenant') + '</span></div>'
+          + '<div data-rc-end style="' + A + 'display:flex;flex-direction:column;align-items:flex-start;transition:opacity 300ms;z-index:3"><span style="width:1px;height:14px;background:#24826B"></span><span style="font-size:' + (compact ? 11 : 13) + 'px;white-space:nowrap;padding-top:4px;color:#18594A">' + lpT(compact ? 'Vente' : "Vente de l'actif") + '</span></div>'
+          + '<span data-rc-lpill style="' + A + 'top:' + k.lpill + 'px;transition:opacity 300ms,transform 300ms;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;padding:4px 10px;border-radius:999px;background:#24826B;color:#fff;z-index:5">' + RC_FLAG + lpT('Recouvrement') + '</span>';
+        cell('clL', 'display:flex;align-items:center;' + bt + 'padding-top:' + hp + 'px').innerHTML = '<span style="font-size:15px;font-weight:500">' + lpT('Sûreté réelle classique') + '</span>';
+        var clF = cell('clF', 'display:flex;flex-direction:column;justify-content:center;align-items:' + figAl + ';gap:4px;' + bt + 'padding-top:' + hp + 'px');
+        clF.innerHTML = '<span style="' + OF_DISP + 'font-size:' + figS + 'px;line-height:1;letter-spacing:-.02em;color:#6E7873;white-space:nowrap"><span data-rc-cm>0</span> <span style="font-size:15px">' + lpT('mois*') + '</span></span><span data-rc-cout style="font-size:13px;font-weight:500;color:#C24A4D;transition:opacity 400ms;white-space:nowrap">' + lpT('40 à 60 % de recouvrement') + '</span>';
+        var clT = cell('clT', 'position:relative;border-top:' + (compact ? 'none' : '1px solid #DCE2DF'));
+        clT.innerHTML = '<div style="' + A + 'left:0;right:0;top:' + k.ly + 'px;height:2px;background:#DCE2DF"></div>'
+          + '<div data-rc-csw style="' + A + 'left:0;top:' + (k.ly - 2) + 'px;height:6px;background:#97A099"></div>'
+          + '<div data-rc-chw style="' + A + 'top:' + (k.ly - 3) + 'px;height:8px;background:repeating-linear-gradient(135deg,#97A099 0 3px,#DCE2DF 3px 7px)"></div>'
+          + '<div data-rc-line style="' + A + 'top:0;bottom:0;border-left:1.5px dashed #C24A4D;transition:opacity 300ms;z-index:2"></div>'
+          + RC_STG.map(function (st, i) {
+            var last = compact && i === 3;
+            return '<div data-rc-st style="' + A + 'top:' + k.sty + 'px;display:flex;flex-direction:column;align-items:' + (last ? 'flex-end' : 'flex-start') + ';transform:' + (last ? 'translateX(-100%)' : 'none') + ';transition:opacity 300ms"><span style="width:1px;height:' + (st.r ? (compact ? 22 : 24) : 8) + 'px;background:#B9C2BE"></span><span style="font-size:' + (compact ? 10 : 11) + 'px;white-space:nowrap;padding-top:3px;color:rgba(8,20,18,.62)">' + lpT(compact ? st.s : st.l) + '</span></div>';
+          }).join('')
+          + '<span data-rc-dot style="' + A + 'top:' + k.hy + 'px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #6E7873;box-sizing:border-box;transform:translateX(-50%);z-index:3"></span>'
+          + '<span data-rc-cpill style="' + A + 'left:100%;top:' + k.cpill + 'px;transition:opacity 300ms,transform 300ms;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #97A099;color:#081412;z-index:4">' + RC_FLAG + lpT('Recouvrement') + '</span>';
+        var foot = cell('foot', 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;border-top:1px solid #DCE2DF');
+        foot.innerHTML = '<span style="font-size:11px;color:rgba(8,20,18,.4)">' + lpT('Délais comptés à partir de la procédure collective. Moyennes constatées.') + '</span><button type="button" data-rc-replay style="flex:none;font:inherit;font-size:12px;padding:6px 10px;border:1px solid #DCE2DF;border-radius:4px;background:#fff;cursor:pointer;color:#081412">' + lpT('↻ Rejouer') + '</button>';
+        $('[data-rc-replay]', el).addEventListener('click', jouer);
+        o.lpT = lpT_; o.clT = clT;
+        el._rc = o;
+      }
+      function pct(v) { return v.toFixed(2) + '%'; }
+      function rendu() {
+        var w = el.clientWidth, compact = w - 80 < 640;
+        if (compact !== mode) construire(compact);
+        var o = el._rc, k = o.k, pad = compact ? 20 : 40, inner = w - 2 * pad;
+        var trackW = compact ? inner : Math.max(200, inner - 180 - 210 - 56);
+        var P = compact ? 20 : 24, span = 100 - P, end = P + 5 / 36 * span;
+        var x = 100 * clamp((t - RC_T0) / RC_RUN), xL = Math.min(x, end), hit = x >= P;
+        var m = hit ? (x - P) / span * 36 : 0, lDone = x >= end, cDone = x >= 100;
+        o.sig.style.opacity = trackW * P / 100 > 80 ? '1' : '0';
+        o.axLine.style.left = pct(P); o.axLine.style.opacity = hit ? '1' : '.35'; o.axLbl.style.left = pct(P); o.axLbl.style.opacity = hit ? '1' : '.35';
+        $$('[data-rc-line]', el).forEach(function (l) { l.style.left = pct(P); l.style.opacity = hit ? '1' : '.35'; });
+        txt($('[data-rc-lm]', el), String(Math.round(Math.min(m, 5))));
+        $('[data-rc-lout]', el).style.opacity = lDone ? '1' : '0';
+        var bx = Math.max(0, 2 * P - end), bw = Math.max(0, xL - bx), px = (end - bx) / 100 * trackW, bh = px < 100 ? 58 : px < 130 ? 46 : 36;
+        $('[data-rc-lsw]', el).style.width = pct(Math.min(xL, bx));
+        css($('[data-rc-blk]', el), { left: pct(bx), top: (k.ly + 1 - bh / 2) + 'px', height: bh + 'px', width: pct(bw), opacity: xL > bx ? '1' : '0' });
+        $('[data-rc-blbl]', el).style.opacity = xL >= end - 0.5 ? '1' : '0';
+        css($('[data-rc-bris]', el), { left: pct(bx), top: (k.ly + 1 + bh / 2) + 'px', opacity: xL >= bx ? '1' : '0' });
+        css($('[data-rc-end]', el), { left: pct(end), top: (k.ly + 1 + bh / 2) + 'px', opacity: lDone ? '1' : '0' });
+        css($('[data-rc-lpill]', el), { left: pct(xL), transform: 'translateX(-50%) translateY(' + (lDone ? 0 : 4) + 'px)', opacity: lDone ? '1' : '0' });
+        txt($('[data-rc-cm]', el), cDone ? lpT('12 à 36') : String(Math.round(m)));
+        $('[data-rc-cout]', el).style.opacity = cDone ? '1' : '0';
+        $('[data-rc-csw]', el).style.width = pct(Math.min(x, P));
+        css($('[data-rc-chw]', el), { left: pct(P), width: pct(Math.max(0, x - P)) });
+        $$('[data-rc-st]', el).forEach(function (d, i) { d.style.left = pct(P + RC_STG[i].m / 36 * span); d.style.opacity = hit && m >= RC_STG[i].m ? '1' : '0'; });
+        $('[data-rc-dot]', el).style.left = pct(x);
+        css($('[data-rc-cpill]', el), { transform: 'translateX(-100%) translateY(' + (cDone ? 0 : 4) + 'px)', opacity: cDone ? '1' : '0' });
+      }
+      function jouer() {
+        cancelAnimationFrame(raf);
+        if (REDUCE) { t = RC_DUR; rendu(); return; }
+        var t0 = performance.now();
+        (function pas(n) { t = Math.min(RC_DUR, n - t0); rendu(); if (t < RC_DUR) raf = requestAnimationFrame(pas); })(t0);
+      }
+      rendu();
+      if ('ResizeObserver' in window) new ResizeObserver(function () { rendu(); }).observe(el); else addEventListener('resize', rendu);
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); jouer(); } }, { threshold: 0.4 });
+        io.observe(el);
+      } else jouer();
+    });
+  }
+
+  function etapes() {
+    $$('[data-cv-steps]').forEach(function (root) {
+      if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
+      lpCss();
+      var trk = $('[data-cv-steps-track]', root), items = $$('[data-cv-step]', root);
+      function maj() {
+        var vh = innerHeight, top = (trk || root).getBoundingClientRect().top;
+        var p = REDUCE ? 1 : clamp((vh * 0.85 - top) / Math.max(1, vh * 0.55));
+        root.style.setProperty('--cv-p', p.toFixed(3));
+        items.forEach(function (it, i) { it.classList.toggle('cv-st-on', p >= i * 0.25 + 0.01); });
+      }
+      addEventListener('scroll', maj, { passive: true }); addEventListener('resize', maj); maj();
+    });
+  }
+
+  function transfert() {
+    $$('[data-cv-tf]').forEach(function (root) {
+      if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
+      lpCss();
+      var modes = $$('[data-cv-tf-mode]', root), mid = $('[data-cv-tf-mid]', root), asset = $('[data-cv-tf-asset]', root), st = $('[data-cv-tf-st]', root);
+      var boxes = $$('[data-cv-tf-box]', root), phs = $$('[data-cv-tf-ph]', root), mode = 'agency', phase = 0, pause = false, vu = false;
+      function placer(i) {
+        var b = boxes[i]; if (!b || !asset) return;
+        if (innerWidth >= 768) css(asset, { left: (b.offsetLeft + (b.offsetWidth - asset.offsetWidth) / 2) + 'px', top: (b.offsetTop + 96) + 'px' });
+        else css(asset, { left: (b.offsetLeft + 16) + 'px', top: (b.offsetTop + b.offsetHeight - asset.offsetHeight - 14) + 'px' });
+      }
+      function rendu() {
+        var isF = mode === 'fiducie', midOn = isF || phase === 1 || phase === 2;
+        root.classList.toggle('cv-tf-fid', isF);
+        modes.forEach(function (b) { var on = b.getAttribute('data-cv-tf-mode') === mode; b.classList.toggle('cv-tf-m-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        if (mid) mid.classList.toggle('cv-tf-mid-on', midOn);
+        if (st) {
+          txt(st, lpT(phase === 3 ? 'Attribué ou vendu de gré à gré' : isF ? 'Échappe aux procédures collectives' : phase === 2 ? 'En attente de votre décision' : "Dans le patrimoine de l'emprunteur"));
+          st.style.color = phase === 3 || isF || phase === 2 ? '#1E6E5A' : '#97A099';
+        }
+        placer(phase === 3 ? 2 : isF ? 1 : 0);
+        phs.forEach(function (p, i) { p.classList.toggle('cv-tf-cur', i === phase); p.classList.toggle('cv-tf-past', i <= phase); });
+      }
+      modes.forEach(function (b) {
+        if (b.tagName === 'A') b.setAttribute('href', '#');
+        b.setAttribute('role', 'button');
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mode = b.getAttribute('data-cv-tf-mode'); phase = 0; rendu(); });
+      });
+      phs.forEach(function (p, i) {
+        if (p.tagName === 'A') p.setAttribute('href', '#');
+        p.setAttribute('role', 'button');
+        p.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          phase = innerWidth < 768 && i === phase ? (phase + 1) % 4 : i; pause = true; rendu();
+        });
+      });
+      root.addEventListener('mouseenter', function () { pause = true; });
+      root.addEventListener('mouseleave', function () { pause = false; });
+      watch(root, 0.2, function (v) { vu = v; });
+      addEventListener('resize', rendu);
+      if (asset) asset.style.position = 'absolute';
+      rendu();
+      if (!REDUCE) setInterval(function () { if (vu && !pause && !document.hidden) { phase = (phase + 1) % 4; rendu(); } }, 2600);
+    });
+  }
+
+  var AG_TIERS = [[500e3, 1500], [750e3, 2000], [1e6, 2500], [2e6, 3000], [5e6, 3500], [10e6, 4000]];
+  var FI_TIERS = [[600e3, 8000], [800e3, 9000], [1e6, 10000], [2e6, 12000], [5e6, 14000], [10e6, 16000]];
+  function prixAgency(m) { for (var i = 0; i < AG_TIERS.length; i++) if (m < AG_TIERS[i][0]) return AG_TIERS[i][1]; return Math.max(m * 0.00004, 5000); }
+  function prixFiducie(m) { for (var i = 0; i < FI_TIERS.length; i++) if (m < FI_TIERS[i][0]) return FI_TIERS[i][1]; return m < 20e6 ? Math.max(m * 0.001, 17500) : m * 0.001; }
+  function montantLbl(m) {
+    if (enCours()) return m >= 1e6 ? '€' + (Math.round(m / 1e5) / 10).toLocaleString('en-GB') + 'M' : '€' + Math.round(m / 1e3) + 'k';
+    return m >= 1e6 ? (Math.round(m / 1e5) / 10).toLocaleString('fr-FR') + ' M€' : Math.round(m / 1e3) + ' k€';
+  }
+  function tarif() {
+    $$('[data-cv-px]').forEach(function (root) {
+      if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
+      lpCss();
+      var inw = $('[data-cv-px-inw]', root);
+      if (!$('[data-cv-px-in]', root) && inw) {
+        var ni = document.createElement('input'); ni.type = 'text'; ni.id = 'cv-px-montant'; ni.setAttribute('data-cv-px-in', '');
+        ni.setAttribute('aria-label', enCours() ? 'Financing amount in euros' : 'Montant du financement en euros'); inw.appendChild(ni);
+      }
+      var inp = $('[data-cv-px-in]', root), wrap = inp && inp.closest('[data-cv-px-champ]'), presets = $$('[data-cv-px-p]', root);
+      var outA = $$('[data-cv-px-a]', root), outF = $$('[data-cv-px-f]', root), outM = $$('[data-cv-px-amt]', root);
+      var amt = +(root.getAttribute('data-cv-px') || 1500000) || 1500000, edit = false;
+      function rendu() {
+        if (inp && !edit) inp.value = amt ? lpNum(amt) : '';
+        if (wrap) wrap.classList.toggle('cv-px-vide', !amt);
+        presets.forEach(function (b) { b.classList.toggle('cv-px-p-on', +b.getAttribute('data-cv-px-p') === amt); });
+        outA.forEach(function (o) { txt(o, amt ? lpEur(prixAgency(amt)) : '—'); });
+        outF.forEach(function (o) { txt(o, amt ? lpEur(prixFiducie(amt)) : '—'); });
+        outM.forEach(function (o) { txt(o, amt ? montantLbl(amt) : '—'); });
+      }
+      if (inp) {
+        inp.setAttribute('inputmode', 'numeric'); inp.setAttribute('autocomplete', 'off');
+        inp.addEventListener('focus', function () { edit = true; inp.value = amt ? String(amt) : ''; });
+        inp.addEventListener('blur', function () { edit = false; rendu(); });
+        inp.addEventListener('input', function () { var raw = inp.value.replace(/[^\d]/g, ''); if (inp.value !== raw) inp.value = raw; amt = Math.min(+raw || 0, 999e6); rendu(); });
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+      }
+      presets.forEach(function (b) {
+        if (b.tagName === 'A') b.setAttribute('href', '#');
+        b.setAttribute('role', 'button');
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); amt = +b.getAttribute('data-cv-px-p'); edit = false; rendu(); });
+      });
+      // Filtre « Différences clés » / « Tout voir » ; les groupes sans ligne « différence » sont masqués avec leurs lignes.
+      var rows = $$('[data-cv-px-row]', root), groups = $$('[data-cv-px-g]', root), flts = $$('[data-cv-px-flt]', root);
+      rows.forEach(function (r) { if (!r.hasAttribute('data-cv-diff')) r.classList.add('cv-px-nd'); });
+      groups.forEach(function (g) {
+        var n = g.nextElementSibling, diff = false;
+        while (n && !n.hasAttribute('data-cv-px-g')) { if (n.hasAttribute('data-cv-diff')) diff = true; n = n.nextElementSibling; }
+        if (!diff) g.classList.add('cv-px-nd');
+      });
+      function filtre(k) {
+        root.classList.toggle('cv-px-diff', k === 'diff');
+        flts.forEach(function (b) { var on = b.getAttribute('data-cv-px-flt') === k; b.classList.toggle('cv-px-f-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      }
+      flts.forEach(function (b) {
+        if (b.tagName === 'A') b.setAttribute('href', '#');
+        b.setAttribute('role', 'button');
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); filtre(b.getAttribute('data-cv-px-flt')); });
+      });
+      function ouvrir(r, bascule) { var on = bascule ? !r.classList.contains('cv-px-on') : true; rows.forEach(function (x) { x.classList.toggle('cv-px-on', x === r && on); }); }
+      var fine = window.matchMedia && matchMedia('(hover: hover)').matches;
+      rows.forEach(function (r) {
+        if (fine) r.addEventListener('mouseenter', function () { ouvrir(r, false); });
+        r.addEventListener('click', function () { ouvrir(r, !fine); });
+      });
+      filtre('diff'); rendu();
+    });
+  }
+
+  var CMP = [{ m: 2400000, d: '24 mois', a: 'Immeuble', n: 24, f: 11000, g: 6000 }, { m: 850000, d: '18 mois', a: 'Parts de société', n: 18, f: 9000, g: 4500 }];
+  function coutCompare() {
+    $$('[data-cv-cmp]').forEach(function (box) {
+      if (box.hasAttribute('data-cv-pret')) return; box.setAttribute('data-cv-pret', '');
+      lpCss();
+      var i = 0, mx = Math.max.apply(null, CMP.map(function (c) { return c.f; }));
+      function sq(n) { var h = ''; for (var k = 0; k < 5; k++) h += '<span style="width:10px;height:10px;border-radius:2px;background:' + (k < n ? '#24826B' : '#DCE2DF') + '"></span>'; return h; }
+      box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #DCE2DF">'
+        + ['Montant', 'Durée', 'Actif'].map(function (k, j) { return '<div style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;min-width:0;border-left:' + (j ? '1px solid #DCE2DF' : 'none') + '"><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(8,20,18,.4)">' + lpT(k) + '</span><span data-cmp-v style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity 250ms"></span></div>'; }).join('')
+        + '</div><div style="display:flex;flex-direction:column;gap:18px;padding:20px 16px">'
+        + [['Agency', 4, 'rgba(36,130,107,.55)'], ['Fiducie', 5, '#24826B']].map(function (r) {
+          return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="display:flex;align-items:center;gap:10px"><span style="font-size:14px;font-weight:500">' + lpT(r[0]) + '</span><span style="display:flex;gap:3px">' + sq(r[1]) + '</span></span><span data-cmp-c style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;transition:opacity 250ms"><span style="' + OF_MONO + 'font-size:13px"></span><span style="font-size:11px;color:rgba(8,20,18,.4)"></span></span></div><div style="height:8px;background:#F5F7F5;border-radius:2px;overflow:hidden"><div data-cmp-b style="height:100%;background:' + r[2] + ';border-radius:2px;transition:width 700ms cubic-bezier(.2,.7,.2,1)"></div></div></div>';
+        }).join('')
+        + '</div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid #DCE2DF;font-size:12px;color:rgba(8,20,18,.62)"><span>' + lpT('Coût annuel HT') + '</span><span style="display:flex;gap:4px">' + CMP.map(function () { return '<span data-cmp-d style="width:6px;height:6px;border-radius:50%;transition:background 300ms"></span>'; }).join('') + '</span></div>';
+      var vs = $$('[data-cmp-v]', box), cs = $$('[data-cmp-c]', box), bs = $$('[data-cmp-b]', box), ds = $$('[data-cmp-d]', box);
+      function rendu() {
+        var c = CMP[i], en = enCours(), an = function (n) { return en ? '€' + lpNum(n) + '/yr' : lpNum(n) + ' €/an'; }, tot = function (n) { return en ? '€' + lpNum(n * c.n / 12) + ' over ' + lpT(c.d) : lpNum(n * c.n / 12) + ' € sur ' + c.d; };
+        [montantLbl(c.m), lpT(c.d), lpT(c.a)].forEach(function (v, k) { txt(vs[k], v); });
+        [c.g, c.f].forEach(function (v, k) { var s = cs[k].children; txt(s[0], an(v)); txt(s[1], tot(v)); bs[k].style.width = (v / mx * 100) + '%'; });
+        ds.forEach(function (d, k) { d.style.background = k === i ? '#24826B' : '#DCE2DF'; });
+      }
+      rendu();
+      var vu = false; watch(box, 0, function (v) { vu = v; });
+      if (!REDUCE) setInterval(function () {
+        if (!vu || document.hidden) return;
+        vs.concat(cs).forEach(function (e) { e.style.opacity = '0'; });
+        setTimeout(function () { i = (i + 1) % CMP.length; rendu(); vs.concat(cs).forEach(function (e) { e.style.opacity = '1'; }); }, 250);
+      }, 3400);
+    });
+  }
+
+  function faqLp() {
+    $$('[data-cv-lfq]').forEach(function (root) {
+      if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
+      lpCss();
+      var its = $$('[data-cv-lfq-i]', root), open = 0;
+      function rendu() {
+        its.forEach(function (it, i) {
+          var on = i === open, q = $('[data-cv-lfq-q]', it), r = $('[data-cv-lfq-r]', it);
+          it.classList.toggle('cv-lfq-on', on);
+          if (q) q.setAttribute('aria-expanded', on ? 'true' : 'false');
+          if (r) r.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
+      }
+      its.forEach(function (it, i) {
+        var q = $('[data-cv-lfq-q]', it), r = $('[data-cv-lfq-r]', it);
+        if (!q) return;
+        if (r) { r.id = r.id || 'cv-lfq-' + i; q.setAttribute('aria-controls', r.id); }
+        if (q.tagName === 'A') q.setAttribute('href', '#');
+        q.setAttribute('role', 'button');
+        q.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open = open === i ? -1 : i; rendu(); });
+      });
+      rendu();
+    });
+  }
+
+  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
