@@ -3,6 +3,7 @@
  * Témoignages : chaque section .cv-tq (CV Témoignages) est initialisée seule.
  * Guides pratiques : guide (modèle /guide/…), guide-logos, guides (page liste : filtres, recherche).
  * Blog : article (modèle /blog/…), blog (page liste : filtres, recherche, charger plus) ; dates en français sur [data-cv-date].
+ * Site (refonte) : header [data-cv-hd] (menus, mobile, langue FR / EN), footer [data-cv-ft], popup rendez-vous [data-cv-rdvp].
  * Sans JS ou avec prefers-reduced-motion, la page garde l'état final statique livré par Webflow.
  */
 (function () {
@@ -19,6 +20,8 @@
 
   function $(sel, ctx) { return (ctx || document).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+  // Header du site : nouveau header de la refonte [data-cv-hd] en priorité, sinon l'ancien .navbar.
+  function navEl() { return $('[data-cv-hd]') || $('.navbar'); }
   /* Chaque bloc n'est activé qu'une fois, même si le script est chargé deux fois (aperçu Webflow). */
   function anims(name) {
     return $$('[data-cv-anim="' + name + '"]').filter(function (el) {
@@ -583,7 +586,7 @@
   function cookie(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
   var hdPret = false;
   function headerOffset() {
-    var nav = $('.navbar'), root = document.documentElement;
+    var nav = navEl(), root = document.documentElement;
     if (!nav || hdPret) return;
     hdPret = true;
     // --cv-hd = bas visible du header (le bandeau peut se replier ou le header glisser au défilement, notamment sur iPhone) :
@@ -898,7 +901,7 @@
       if (!cible) return;
       e.preventDefault(); e.stopPropagation();
       if (md && md.el.classList.contains('cv-gd-modal-on')) { md.retour = null; md.fermer(); }
-      var nav = $('.navbar'), haut = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+      var nav = navEl(), haut = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
       var y = cible.getBoundingClientRect().top + window.pageYOffset - haut - 16;
       window.scrollTo({ top: Math.max(0, y), behavior: REDUCE ? 'auto' : 'smooth' });
       if (history.replaceState) history.replaceState(null, '', '#' + id);
@@ -1073,7 +1076,7 @@
       var m = location.search.match(/[?&]categorie=([^&#]+)/);
       if (m && f.choisir(decodeURIComponent(m[1]).toLowerCase())) {
         setTimeout(function () {
-          var nav = $('.navbar'), h = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
+          var nav = navEl(), h = nav ? Math.max(0, nav.getBoundingClientRect().bottom) : 0;
           window.scrollTo({ top: Math.max(0, sec.getBoundingClientRect().top + window.pageYOffset - h), behavior: 'auto' });
         }, 0);
       }
@@ -1221,7 +1224,7 @@
     function majMq() { ouvrir(!mq.matches); }
     if (mq.addEventListener) mq.addEventListener('change', majMq); else if (mq.addListener) mq.addListener(majMq);
     majMq();
-    function haut() { var nav = $('.navbar'), b = nav ? nav.getBoundingClientRect().bottom : 0; return Math.max(0, b) + (mq.matches ? box.offsetHeight : 0); }
+    function haut() { var nav = navEl(), b = nav ? nav.getBoundingClientRect().bottom : 0; return Math.max(0, b) + (mq.matches ? box.offsetHeight : 0); }
     function maj() {
       var a = -1, a3 = null, r = t.getBoundingClientRect(), vh = window.innerHeight, seuil = Math.max(140, haut() + 40);
       items.forEach(function (it, k) { if (it.h.getBoundingClientRect().top < seuil) a = k; });
@@ -1329,6 +1332,152 @@
     $$('[data-cv-ar-similaires]').forEach(arSimilaires);
   }
 
-  function init() { dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* ---------- Header et footer du site (refonte) ----------
+     [data-cv-hd] : menus déroulants [data-cv-hd-dd] (bouton [data-cv-hd-btn], panneau [data-cv-hd-pan]) ouverts au survol,
+     au clic et au clavier ; menu mobile [data-cv-hd-burger] → [data-cv-hd-mob] ; sélecteur de langue [data-cv-lang].
+     Liens internes en « /… » : préfixés « /en » sur la version anglaise (Webflow Localization, sous-dossier /en/). */
+  function enCours() { return /^en\b/i.test(document.documentElement.lang || '') || /^\/en(\/|$)/.test(location.pathname); }
+  function sansEn(p) { return p.replace(/^\/en(?=\/|$)/, '') || '/'; }
+  function avecEn(p) { p = sansEn(p); return p === '/' ? '/en' : '/en' + p; }
+  function hdLiens(root) {
+    if (!enCours()) return;
+    $$('a[href^="/"]', root).forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (h.indexOf('//') === 0 || /^\/en(\/|$|#|\?)/.test(h)) return;
+      var i = h.search(/[?#]/), p = i < 0 ? h : h.slice(0, i), q = i < 0 ? '' : h.slice(i);
+      a.setAttribute('href', avecEn(p) + q);
+    });
+  }
+  function hdLangue(root) {
+    $$('[data-cv-lang]', root).forEach(function (g) {
+      var en = enCours(), fr = $('[data-cv-lang-fr]', g), eng = $('[data-cv-lang-en]', g), pill = $('[data-cv-lang-pill]', g);
+      function alt(l) {
+        var link = $('link[rel="alternate"][hreflang="' + l + '"]');
+        if (link) { try { var u = new URL(link.href); return u.pathname + location.search + location.hash; } catch (e) {} }
+        return (l === 'en' ? avecEn(location.pathname) : sansEn(location.pathname)) + location.search + location.hash;
+      }
+      if (fr) { fr.setAttribute('href', alt('fr')); fr.setAttribute('hreflang', 'fr'); fr.setAttribute('aria-current', en ? 'false' : 'true'); fr.classList.toggle('cv-lang-on', !en); }
+      if (eng) { eng.setAttribute('href', alt('en')); eng.setAttribute('hreflang', 'en'); eng.setAttribute('aria-current', en ? 'true' : 'false'); eng.classList.toggle('cv-lang-on', en); }
+      if (pill) pill.style.transform = en ? 'translateX(34px)' : 'none';
+      [fr, eng].forEach(function (a) {
+        if (!a) return;
+        a.addEventListener('click', function (e) {
+          var cible = a === eng;
+          if (cible === en) { e.preventDefault(); return; }
+          if (!pill || REDUCE) return;
+          e.preventDefault();
+          pill.style.transform = cible ? 'translateX(34px)' : 'none';
+          fr && fr.classList.toggle('cv-lang-on', !cible); eng && eng.classList.toggle('cv-lang-on', cible);
+          setTimeout(function () { location.href = a.href; }, 260);
+        });
+      });
+    });
+  }
+  function hdMenus(root) {
+    var dds = $$('[data-cv-hd-dd]', root), fine = window.matchMedia && matchMedia('(hover: hover)').matches;
+    function fermer(sauf) { dds.forEach(function (d) { if (d !== sauf) etat(d, false); }); }
+    function etat(d, on) {
+      d.classList.toggle('cv-hd-dd-on', on);
+      var b = $('[data-cv-hd-btn]', d); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+    dds.forEach(function (d, i) {
+      var b = $('[data-cv-hd-btn]', d), pan = $('[data-cv-hd-pan]', d), t;
+      if (!b || !pan) return;
+      pan.id = pan.id || 'cv-hd-pan-' + i;
+      b.setAttribute('role', 'button'); b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-controls', pan.id); b.setAttribute('aria-expanded', 'false');
+      if (b.tagName === 'A') b.setAttribute('href', '#');
+      if (fine) {
+        d.addEventListener('mouseenter', function () { clearTimeout(t); fermer(d); etat(d, true); });
+        d.addEventListener('mouseleave', function () { t = setTimeout(function () { etat(d, false); }, 120); });
+      }
+      b.addEventListener('click', function (e) { e.preventDefault(); var on = !d.classList.contains('cv-hd-dd-on'); fermer(d); etat(d, on); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); fermer(d); etat(d, true); var a = $('a', pan); a && a.focus(); }
+      });
+      d.addEventListener('focusout', function () { setTimeout(function () { if (!d.contains(document.activeElement)) etat(d, false); }, 0); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      dds.forEach(function (d) { if (d.classList.contains('cv-hd-dd-on')) { etat(d, false); var b = $('[data-cv-hd-btn]', d); b && b.focus(); } });
+    });
+    document.addEventListener('click', function (e) { if (!root.contains(e.target)) fermer(); });
+  }
+  function hdMobile(root) {
+    var btn = $('[data-cv-hd-burger]', root), mob = $('[data-cv-hd-mob]', root);
+    if (!btn || !mob) return;
+    mob.id = mob.id || 'cv-hd-mob';
+    btn.setAttribute('role', 'button'); btn.setAttribute('aria-controls', mob.id); btn.setAttribute('aria-expanded', 'false');
+    if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', enCours() ? 'Menu' : 'Menu');
+    if (btn.tagName === 'A') btn.setAttribute('href', '#');
+    function ouvrir(on) {
+      root.classList.toggle('cv-hd-mob-on', on);
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      document.documentElement.classList.toggle('cv-noscroll', on);
+    }
+    btn.addEventListener('click', function (e) { e.preventDefault(); ouvrir(!root.classList.contains('cv-hd-mob-on')); });
+    $$('a', mob).forEach(function (a) { a.addEventListener('click', function () { ouvrir(false); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('cv-hd-mob-on')) { ouvrir(false); btn.focus(); } });
+    var mq = window.matchMedia && matchMedia('(min-width: 992px)');
+    if (mq) (mq.addEventListener ? mq.addEventListener('change', function (q) { if (q.matches) ouvrir(false); }) : mq.addListener(function (q) { if (q.matches) ouvrir(false); }));
+  }
+  function siteHeader() {
+    $$('[data-cv-hd]').forEach(function (root) {
+      headerOffset(); hdLiens(root); hdLangue(root); hdMenus(root); hdMobile(root);
+    });
+    $$('[data-cv-ft]').forEach(hdLiens);
+  }
+
+  /* Popup de prise de rendez-vous [data-cv-rdvp] : ouvert par les liens [data-meet], « #contact » et [data-cv-rdv-ouvrir].
+     Calendrier HubSpot (data-cv-url ; surcharge possible par [data-cv-rdv-url] sur la page) chargé à la première ouverture,
+     UTM transmis. Fermeture : croix [data-cv-rdvp-fermer], voile, Échap ; page bloquée derrière ; focus rendu au bouton. */
+  function rdvPopup() {
+    var pop = $('[data-cv-rdvp]');
+    if (!pop) return;
+    if (pop.parentNode !== document.body) document.body.appendChild(pop);
+    var box = $('[data-cv-rdvp-box]', pop) || pop, zone = $('[data-cv-rdvp-cal]', pop) || box, frame, retour;
+    var surcharge = $('[data-cv-rdv-url]'), url = (surcharge && surcharge.getAttribute('data-cv-rdv-url')) || pop.getAttribute('data-cv-url');
+    pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-hidden', 'true');
+    function ouvrir(src) {
+      retour = src || document.activeElement;
+      if (!frame && url) {
+        frame = document.createElement('iframe');
+        frame.title = enCours() ? 'Choose a slot with a Covalt expert' : 'Choisir un créneau avec un expert Covalt';
+        css(frame, { width: '100%', height: '680px', border: '0', display: 'block' });
+        frame.src = suivi(url);
+        zone.appendChild(frame);
+        hauteur(frame);
+      }
+      pop.classList.add('cv-rdvp-on'); pop.setAttribute('aria-hidden', 'false');
+      document.documentElement.classList.add('cv-noscroll');
+      var x = $('[data-cv-rdvp-fermer]', pop); x && setTimeout(function () { x.focus(); }, 30);
+    }
+    function fermer() {
+      if (!pop.classList.contains('cv-rdvp-on')) return;
+      pop.classList.remove('cv-rdvp-on'); pop.setAttribute('aria-hidden', 'true');
+      if (!$('[data-cv-hd].cv-hd-mob-on')) document.documentElement.classList.remove('cv-noscroll');
+      retour && retour.focus && retour.focus();
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-meet], a[href="#contact"], [data-cv-rdv-ouvrir]');
+      if (a && !pop.contains(a)) {
+        e.preventDefault();
+        var hd = $('[data-cv-hd].cv-hd-mob-on'); if (hd) { hd.classList.remove('cv-hd-mob-on'); var b = $('[data-cv-hd-burger]', hd); b && b.setAttribute('aria-expanded', 'false'); }
+        ouvrir(a); return;
+      }
+      if (e.target.closest && e.target.closest('[data-cv-rdvp-fermer]')) { e.preventDefault(); fermer(); return; }
+      if (pop.classList.contains('cv-rdvp-on') && !box.contains(e.target)) fermer();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!pop.classList.contains('cv-rdvp-on')) return;
+      if (e.key === 'Escape') { fermer(); return; }
+      if (e.key !== 'Tab') return;
+      var f = $$('a[href], button, iframe, [tabindex]:not([tabindex="-1"])', box);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+  }
+
+  function init() { siteHeader(); rdvPopup(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
