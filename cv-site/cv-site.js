@@ -2481,6 +2481,112 @@
     });
   }
 
-  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* ---------- Page Loan Servicing ----------
+     [data-cv-sv-rot] : phrase du hero à texte tournant ([data-cv-sv-arg], 4,5 s chacun, pause au survol), barres [data-cv-sv-bar],
+       et schéma des flux [data-cv-illu="flux"] synchronisé (RMO / GEX / SPV).
+     [data-cv-sv-nav] : sous-menu collant ; le lien [data-cv-sv-nav-a="id"] de la section à l'écran est mis en avant. */
+  var SV_EN = {
+    'FLUX ADMINISTRÉS': 'FLOWS ADMINISTERED', 'TIERS': 'THIRD PARTY',
+    'Émetteur': 'Issuer', 'Porteurs d’obligations': 'Bondholders', 'Reporting de l’émetteur reçu': 'Issuer reporting received', 'Engagements contrôlés': 'Covenants checked', 'Porteurs informés': 'Bondholders informed',
+    'Emprunteurs': 'Borrowers', 'Investisseurs': 'Investors', 'Échéance encaissée': 'Instalment collected', 'Paiement rapproché': 'Payment reconciled', 'Reversement effectué': 'Payout made',
+    'Opération financée': 'Financed deal', 'Associés du véhicule': 'Vehicle partners', 'Flux de l’opération reçus': 'Deal cash flows received', 'Vie sociale tenue': 'Corporate housekeeping done', 'Associés informés': 'Partners informed'
+  };
+  function svT(s) { return enCours() && SV_EN[s] ? SV_EN[s] : s; }
+  var SV_FLUX = {
+    RMO: { from: 'Émetteur', to: 'Porteurs d’obligations', steps: ['Reporting de l’émetteur reçu', 'Engagements contrôlés', 'Porteurs informés'] },
+    GEX: { from: 'Emprunteurs', to: 'Investisseurs', steps: ['Échéance encaissée', 'Paiement rapproché', 'Reversement effectué'] },
+    SPV: { from: 'Opération financée', to: 'Associés du véhicule', steps: ['Flux de l’opération reçus', 'Vie sociale tenue', 'Associés informés'] }
+  };
+  var svStyle = false;
+  function svCss() {
+    if (svStyle) return; svStyle = true;
+    ofCss();
+    var s = document.createElement('style');
+    s.textContent = '.cv-sv-nav-a.cv-sv-nav-on{background-color:#6B6B4F;color:#fff;border-top-color:#6B6B4F}.cv-sv-nav-a:hover{color:#6B6B4F}.cv-sv-nav-a.cv-sv-nav-on:hover{color:#fff}.cv-sv-nav-d:hover{color:#24826B}'
+      + '.cv-sv-btn{transition:background-color 200ms}.cv-sv-btn:hover{background-color:#55553E;color:#fff}.cv-sv-btns .cv-btn-contour:hover{border-color:#6B6B4F;color:#6B6B4F}'
+      + '.cv-sv-bar{transition:background-color 300ms}.cv-sv-bar.cv-sv-bar-on{background-color:#8A8A6A}'
+      + '.cv-sv-btn:focus-visible,.cv-sv-nav a:focus-visible,.cv-sv-bar:focus-visible{outline:2px solid #6B6B4F;outline-offset:2px}';
+    document.head.appendChild(s);
+  }
+  function svHero() {
+    $$('[data-cv-sv-rot]').forEach(function (ph) {
+      if (ph.hasAttribute('data-cv-pret')) return; ph.setAttribute('data-cv-pret', '');
+      svCss();
+      var root = ph.closest('section') || document, args = $$('[data-cv-sv-arg]', ph), bars = $$('[data-cv-sv-bar]', root), box = $('[data-cv-illu="flux"]', root);
+      var n = args.length, idx = 0, prev = -1, tick = 0, pause = false, vert = null, f = null;
+      if (!n) return;
+      args.forEach(function (a) { a.classList.remove('cv-sv-arg-h'); css(a, { gridArea: '1 / 1', transition: 'transform 520ms cubic-bezier(.3,0,0,1),opacity 400ms cubic-bezier(.3,0,0,1)' }); });
+      var CASE = 'position:relative;z-index:1;background:#fff;border:1px solid #DCE2DF;border-radius:4px;text-align:center;color:rgba(8,20,18,.62);display:grid;place-items:center;';
+      var MID = 'position:relative;z-index:1;background:#F5F7F5;border:1.5px solid #6B6B4F;border-radius:4px;display:flex;justify-content:center;align-items:center;text-align:center;';
+      var PT = 'position:absolute;z-index:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#24826B;box-shadow:0 0 0 4px rgba(36,130,107,.15);';
+      function construire(v) {
+        vert = v;
+        box.style.minHeight = '0';
+        box.innerHTML = '<div style="background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #DCE2DF;border-radius:4px;padding:' + (v ? 20 : 28) + 'px;display:flex;flex-direction:column;gap:' + (v ? 24 : 32) + 'px;box-shadow:0 24px 48px -28px rgba(8,20,18,.2);font-family:Inter,sans-serif;color:#081412">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.1em;' + OF_T3 + '">' + svT('FLUX ADMINISTRÉS') + '</span><span data-fx-code style="' + OF_MONO + 'font-size:11px;letter-spacing:.08em;color:#6B6B4F"></span></div>'
+          + (v
+            ? '<div style="position:relative;display:grid;grid-template-rows:repeat(3,56px);gap:20px"><span style="position:absolute;top:28px;bottom:28px;left:50%;width:1px;background:#B8C2BD"></span>'
+              + '<div data-fx-from style="' + CASE + 'padding:0 12px;font-size:14px"></div><div style="' + MID + 'padding:0 12px;gap:10px"><span style="' + OF_DISP + 'font-size:18px;line-height:1.15">Covalt</span><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.08em;color:#6B6B4F">' + svT('TIERS') + '</span></div><div data-fx-to style="' + CASE + 'padding:0 12px;font-size:14px"></div>'
+              + '<span data-fx-pt style="' + PT + 'left:50%"></span></div>'
+            : '<div style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:center"><span style="position:absolute;left:16.6%;right:16.6%;top:50%;height:1px;background:#B8C2BD"></span>'
+              + '<div data-fx-from style="' + CASE + 'padding:14px 8px;min-height:72px;font-size:13px;line-height:1.35"></div><div style="' + MID + 'flex-direction:column;padding:14px 8px;min-height:88px;gap:4px"><span style="' + OF_DISP + 'font-size:18px;line-height:1.15">Covalt</span><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.08em;color:#6B6B4F">' + svT('TIERS') + '</span></div><div data-fx-to style="' + CASE + 'padding:14px 8px;min-height:72px;font-size:13px;line-height:1.35"></div>'
+              + '<span data-fx-pt style="' + PT + 'top:50%"></span></div>')
+          + '<div style="display:flex;flex-direction:column;border-top:1px solid #DCE2DF">' + [0, 1, 2].map(function () {
+            return '<div data-fx-st style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #DCE2DF;font-size:14px;transition:color 300ms"><span data-fx-ck style="flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #B8C2BD;transition:background 300ms,border-color 300ms"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span data-fx-t></span></div>';
+          }).join('') + '</div></div>';
+        f = { code: $('[data-fx-code]', box), from: $('[data-fx-from]', box), to: $('[data-fx-to]', box), pt: $('[data-fx-pt]', box), st: $$('[data-fx-st]', box) };
+      }
+      function rendu() {
+        args.forEach(function (a, i) {
+          css(a, { maxHeight: i === idx ? 'none' : '0px', transform: i === idx ? 'translateY(0)' : i === prev ? 'translateY(-3.6em)' : 'translateY(3.6em)', opacity: i === idx ? '1' : '0' });
+          a.setAttribute('aria-hidden', i === idx ? 'false' : 'true');
+        });
+        bars.forEach(function (b, i) { b.classList.toggle('cv-sv-bar-on', i === idx); });
+        if (!box) return;
+        var v = MOBILE(); if (v !== vert) construire(v);
+        var code = args[idx].getAttribute('data-cv-sv-arg'), F = SV_FLUX[code] || SV_FLUX.RMO, ph = REDUCE ? 2 : tick;
+        txt(f.code, code); txt(f.from, svT(F.from)); txt(f.to, svT(F.to));
+        var pos = [['33.33%', '31.75%'], ['66.66%', '68.25%'], ['83.33%', '86.5%']][Math.min(ph, 2)];
+        f.pt.style.transition = (ph === 0 ? '0ms' : (vert ? 'top' : 'left') + ' 850ms cubic-bezier(.6,0,.2,1)') + ',opacity 300ms';
+        if (vert) f.pt.style.top = pos[1]; else f.pt.style.left = pos[0];
+        f.pt.style.opacity = ph <= 2 ? '1' : '0';
+        f.st.forEach(function (s, j) {
+          var on = ph >= j, ck = $('[data-fx-ck]', s);
+          s.style.color = on ? '#081412' : 'rgba(8,20,18,.4)'; ck.style.borderColor = on ? '#24826B' : '#B8C2BD'; ck.style.background = on ? '#24826B' : 'transparent';
+          txt($('[data-fx-t]', s), svT(F.steps[j]));
+        });
+      }
+      bars.forEach(function (b, i) {
+        b.setAttribute('role', 'button');
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (i !== idx) { prev = idx; idx = i; } tick = 0; rendu(); });
+      });
+      ph.addEventListener('mouseenter', function () { pause = true; });
+      ph.addEventListener('mouseleave', function () { pause = false; });
+      addEventListener('resize', rendu);
+      rendu();
+      if (!REDUCE) setInterval(function () {
+        if (pause || document.hidden) return;
+        if (tick >= 4) { tick = 0; prev = idx; idx = (idx + 1) % n; } else tick++;
+        rendu();
+      }, 900);
+    });
+  }
+  function svNav() {
+    $$('[data-cv-sv-nav]').forEach(function (nav) {
+      if (nav.hasAttribute('data-cv-pret')) return; nav.setAttribute('data-cv-pret', '');
+      svCss();
+      var ls = $$('[data-cv-sv-nav-a]', nav), fin = document.getElementById('references'), cur = null;
+      function maj() {
+        var c = '';
+        ls.forEach(function (a) { var el = document.getElementById(a.getAttribute('data-cv-sv-nav-a')); if (el && el.getBoundingClientRect().top < 200) c = a.getAttribute('data-cv-sv-nav-a'); });
+        if (fin && fin.getBoundingClientRect().top < 200) c = '';
+        if (c === cur) return; cur = c;
+        ls.forEach(function (a) { var on = a.getAttribute('data-cv-sv-nav-a') === c; a.classList.toggle('cv-sv-nav-on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      }
+      addEventListener('scroll', maj, { passive: true }); addEventListener('resize', maj); maj();
+    });
+  }
+
+  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
