@@ -2523,7 +2523,7 @@
       + '[data-cv-sv-devis] button:focus-visible,[data-cv-sv-devis] input:focus-visible,[data-cv-sv-devis] a:focus-visible,.cv-sv-dvp button:focus-visible,.cv-sv-dvp input:focus-visible,.cv-sv-dvp a:focus-visible{outline:2px solid #24826B;outline-offset:2px}'
       + '@media (max-width:767px){.cv-sv-dvp{place-items:end stretch;padding:0}.cv-sv-dvp-box{max-width:none;max-height:92%;border-radius:4px 4px 0 0}}'
       + '@media (prefers-reduced-motion:reduce){.cv-sv-dvp-box{animation:none}}'
-      + '.cv-sv-ts-b{transition:background-color 200ms,color 200ms,border-color 200ms}.cv-sv-ts-b:hover{background-color:#081412;color:#fff;border-color:#081412}'
+      + '.cv-sv-ts-b{transition:background-color 200ms,color 200ms,border-color 200ms}.cv-sv-ts-b:hover{background-color:#081412;color:#fff;border-color:#081412}.cv-sv-ts-fill[data-cv-ht-fill]{background:#6B6B4F}'
       + '.cv-sv-ct-b1,.cv-sv-ct-b2{transition:background-color 200ms,color 200ms,border-color 200ms}.cv-sv-ct-b1:hover{background-color:#E0FEB3;color:#18594A}.cv-sv-ct-b2:hover{border-color:#fff;color:#fff}'
       + '.cv-sv-ts a:focus-visible{outline:2px solid #6B6B4F;outline-offset:2px}.cv-sv-ct a:focus-visible{outline:2px solid #fff;outline-offset:2px}'
       + '.cv-sv-steps-w{scrollbar-width:none}.cv-sv-steps-w::-webkit-scrollbar{display:none}'
