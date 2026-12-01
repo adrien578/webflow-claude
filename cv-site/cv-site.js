@@ -2489,7 +2489,11 @@
     'FLUX ADMINISTRÉS': 'FLOWS ADMINISTERED', 'TIERS': 'THIRD PARTY',
     'Émetteur': 'Issuer', 'Porteurs d’obligations': 'Bondholders', 'Reporting de l’émetteur reçu': 'Issuer reporting received', 'Engagements contrôlés': 'Covenants checked', 'Porteurs informés': 'Bondholders informed',
     'Emprunteurs': 'Borrowers', 'Investisseurs': 'Investors', 'Échéance encaissée': 'Instalment collected', 'Paiement rapproché': 'Payment reconciled', 'Reversement effectué': 'Payout made',
-    'Opération financée': 'Financed deal', 'Associés du véhicule': 'Vehicle partners', 'Flux de l’opération reçus': 'Deal cash flows received', 'Vie sociale tenue': 'Corporate housekeeping done', 'Associés informés': 'Partners informed'
+    'Opération financée': 'Financed deal', 'Émission obligataire · Élan Finance 2025-A': 'Bond issue · Élan Finance 2025-A', 'ENCOURS': 'OUTSTANDING', 'PORTEURS': 'HOLDERS', 'ÉCHÉANCE': 'MATURITY',
+    'ASSEMBLÉES ET DÉCISIONS': 'MEETINGS AND DECISIONS', 'AG · demande de waiver': 'GM · waiver request', 'Convocation envoyée le 28/10': 'Notice sent on 28/10', 'CONVOQUÉE': 'CONVENED', 'Vote en ligne': 'Online vote', 'Quorum requis 25 %': 'Quorum required 25%', '68 %': '68%', 'QUORUM ATTEINT': 'QUORUM REACHED', 'AG annuelle': 'Annual GM', 'Procès-verbal diffusé': 'Minutes circulated', 'APPROUVÉE': 'APPROVED',
+    'ENGAGEMENTS DE L’ÉMETTEUR · T3 2026': 'ISSUER COVENANTS · Q3 2026', 'Levier net': 'Net leverage', 'Seuil ≤ 3,5x': 'Threshold ≤ 3.5x', '3,1x': '3.1x', 'CONFORME': 'COMPLIANT', 'Seuil ≥ 1,20x': 'Threshold ≥ 1.20x', '1,15x': '1.15x', 'ALERTE': 'ALERT', 'Seuil ≤ 65 %': 'Threshold ≤ 65%', '58 %': '58%',
+    'JOURNAL DE L’INCIDENT': 'INCIDENT LOG', 'Retard de paiement du coupon': 'Late coupon payment', 'Échéance du 01/09': 'Due on 01/09', 'DÉTECTÉ': 'DETECTED', 'Mise en demeure de l’émetteur': 'Formal notice to the issuer', 'Lettre recommandée': 'Registered letter', 'ENVOYÉE': 'SENT', 'Ouverture d’un mandat ad hoc': 'Ad hoc mandate opened', 'Négociation en cours': 'Negotiation under way', 'EN COURS': 'IN PROGRESS',
+    'Espace investisseur': 'Investor portal', 'CAPITAL REMBOURSÉ': 'CAPITAL REPAID', 'Immobilier · Lyon': 'Real estate · Lyon', 'Entreprise · Nantes': 'Corporate · Nantes', 'Immobilier · Bordeaux': 'Real estate · Bordeaux', 'REMBOURSÉ': 'REPAID', 'Associés du véhicule': 'Vehicle partners', 'Flux de l’opération reçus': 'Deal cash flows received', 'Vie sociale tenue': 'Corporate housekeeping done', 'Associés informés': 'Partners informed'
   };
   function svT(s) { return enCours() && SV_EN[s] ? SV_EN[s] : s; }
   var SV_FLUX = {
@@ -2505,7 +2509,17 @@
     s.textContent = '.cv-sv-nav-a.cv-sv-nav-on{background-color:#6B6B4F;color:#fff;border-top-color:#6B6B4F}.cv-sv-nav-a:hover{color:#6B6B4F}.cv-sv-nav-a.cv-sv-nav-on:hover{color:#fff}.cv-sv-nav-d:hover{color:#24826B}'
       + '.cv-sv-btn{transition:background-color 200ms}.cv-sv-btn:hover{background-color:#55553E;color:#fff}.cv-sv-btns .cv-btn-contour:hover{border-color:#6B6B4F;color:#6B6B4F}'
       + '.cv-sv-bar{transition:background-color 300ms}.cv-sv-bar.cv-sv-bar-on{background-color:#8A8A6A}'
-      + '.cv-sv-btn:focus-visible,.cv-sv-nav a:focus-visible,.cv-sv-bar:focus-visible{outline:2px solid #6B6B4F;outline-offset:2px}';
+      + '.cv-sv-btn:focus-visible,.cv-sv-nav a:focus-visible,.cv-sv-bar:focus-visible,.cv-sv-tab:focus-visible,.cv-sv-lk:focus-visible{outline:2px solid #6B6B4F;outline-offset:2px}'
+      + '@keyframes lsIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}'
+      + '.cv-sv-lk:hover,.cv-sv-a:hover{color:#24826B;border-color:#24826B}'
+      + '.cv-sv-tab-li{background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2324826B%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 6 9 17l-5-5%27/%3E%3C/svg%3E") no-repeat 0 2px}'
+      + '.cv-sv-js .cv-sv-tab-n,.cv-sv-js .cv-sv-tab-t{transition:color 300ms}.cv-sv-js .cv-sv-tab-t{color:rgba(8,20,18,.62)}'
+      + '.cv-sv-js .cv-sv-tab-on .cv-sv-tab-n{color:#6B6B4F}.cv-sv-js .cv-sv-tab-on .cv-sv-tab-t{color:#081412}.cv-sv-js .cv-sv-tab-on .cv-sv-tab-trk{background-color:#DCE2DF}'
+      + '.cv-sv-js .cv-sv-tab:not(.cv-sv-tab-on) .cv-sv-tab-b{display:none}.cv-sv-js .cv-sv-tab-on .cv-sv-tab-b{animation:lsIn 350ms both}'
+      + '.cv-sv-tab-x{transition:transform 300ms cubic-bezier(.3,0,0,1),color 300ms,border-color 300ms}.cv-sv-tab-on .cv-sv-tab-x{color:#6B6B4F;border-color:#6B6B4F}'
+      + '.cv-sv-steps-w{scrollbar-width:none}.cv-sv-steps-w::-webkit-scrollbar{display:none}'
+      + '@media (max-width:767px){.cv-sv-sk{display:none!important}}'
+      + '@media (prefers-reduced-motion:reduce){.cv-sv-js .cv-sv-tab-on .cv-sv-tab-b{animation:none}}';
     document.head.appendChild(s);
   }
   function svHero() {
@@ -2587,6 +2601,125 @@
     });
   }
 
-  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* [data-cv-sv-rmo] : 3 blocs [data-cv-sv-tab] qui défilent toutes les 7 s avec une barre de progression (arrêt au clic),
+       et écran [data-cv-illu="rmo"] dont les lignes suivent le bloc actif.
+     [data-cv-sv-gex] : frise des 5 étapes [data-cv-sv-gs] qui se remplit au défilement (horizontale, verticale en mobile).
+     [data-cv-illu="portal"] : aperçu de l'espace investisseur. */
+  var SV_OK = '#1E6E5A', SV_WARN = '#C77700', SV_BAD = '#B23A2E', SV_NEU = 'rgba(8,20,18,.4)';
+  var SV_RMO = [
+    { head: 'ASSEMBLÉES ET DÉCISIONS', rows: [['AG · demande de waiver', 'Convocation envoyée le 28/10', '14/11', 'CONVOQUÉE', SV_WARN], ['Vote en ligne', 'Quorum requis 25 %', '68 %', 'QUORUM ATTEINT', SV_OK], ['AG annuelle', 'Procès-verbal diffusé', '12/06', 'APPROUVÉE', SV_OK]] },
+    { head: 'ENGAGEMENTS DE L’ÉMETTEUR · T3 2026', rows: [['Levier net', 'Seuil ≤ 3,5x', '3,1x', 'CONFORME', SV_OK], ['DSCR', 'Seuil ≥ 1,20x', '1,15x', 'ALERTE', SV_WARN], ['LTV', 'Seuil ≤ 65 %', '58 %', 'CONFORME', SV_OK]] },
+    { head: 'JOURNAL DE L’INCIDENT', rows: [['Retard de paiement du coupon', 'Échéance du 01/09', '03/09', 'DÉTECTÉ', SV_BAD], ['Mise en demeure de l’émetteur', 'Lettre recommandée', '10/09', 'ENVOYÉE', SV_OK], ['Ouverture d’un mandat ad hoc', 'Négociation en cours', '24/09', 'EN COURS', SV_WARN]] }
+  ];
+  var SV_PORTAL = [['Les Terrasses du Parc', 'Immobilier · Lyon', '6 000 €', 'REMBOURSÉ', '#18594A', '#E8F4F0'], ['Horizon Croissance', 'Entreprise · Nantes', '4 500 €', 'EN COURS', 'rgba(8,20,18,.62)', '#F5F7F5'], ['Résidence Saint-Jean', 'Immobilier · Bordeaux', '8 000 €', 'REMBOURSÉ', '#18594A', '#E8F4F0']];
+  function svRmo() {
+    $$('[data-cv-sv-rmo]').forEach(function (root) {
+      if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
+      svCss();
+      var tabs = $$('[data-cv-sv-tab]', root), box = $('[data-cv-illu="rmo"]', root), sec = root.closest('section') || root;
+      var n = tabs.length, cur = 0, p = 0, hold = false, vu = -1, mob = null, lignes = null;
+      if (!n) return;
+      root.classList.add('cv-sv-js');
+      var SK = 'display:block;border-radius:2px;background:#DCE2DF;', ROW = 'display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;background:#fff;border:1px solid #DCE2DF;border-radius:4px;';
+      function construire(m) {
+        mob = m; vu = -1;
+        var logo = box.getAttribute('data-cv-logo');
+        box.style.minHeight = '0';
+        box.innerHTML = '<div style="background:#F5F7F5;border:1px solid #DCE2DF;border-radius:4px;overflow:hidden;box-shadow:0 24px 48px -24px rgba(8,20,18,.18);font-family:Inter,sans-serif;color:#081412">'
+          + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fff;border-bottom:1px solid #DCE2DF"><span style="display:flex;align-items:center;gap:10px;min-width:0">' + (logo ? '<img src="' + esc(logo) + '" alt="" style="height:14px;width:auto;display:block;flex:none"><span style="flex:none;width:1px;height:14px;background:#DCE2DF"></span>' : '') + '<span style="font-size:13px;' + OF_T2 + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + svT('Émission obligataire · Élan Finance 2025-A') + '</span></span><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.08em;color:#6B6B4F;white-space:nowrap">RMO</span></div>'
+          + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #DCE2DF;background:#fff">' + [['ENCOURS', enCours() ? '€12.0M' : '12,0 M€'], ['PORTEURS', '412'], ['ÉCHÉANCE', '2029']].map(function (k) { return '<div style="padding:' + (m ? '12px' : '16px 20px') + ';display:flex;flex-direction:column;gap:4px;border-right:1px solid #DCE2DF;min-width:0"><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.08em;' + OF_T3 + '">' + svT(k[0]) + '</span><span style="' + OF_DISP + 'font-size:' + (m ? 17 : 22) + 'px;letter-spacing:-.01em;white-space:nowrap">' + k[1] + '</span></div>'; }).join('') + '</div>'
+          + '<div style="padding:20px;display:flex;flex-direction:column;gap:12px"><span data-rm-head style="' + OF_MONO + 'font-size:10px;letter-spacing:.1em;' + OF_T3 + '"></span><div style="display:flex;flex-direction:column;gap:6px"><div data-rm-rows style="display:flex;flex-direction:column;gap:6px"></div>'
+          + (m ? '' : '<div aria-hidden="true" style="' + ROW + 'opacity:.7"><span style="display:flex;flex-direction:column;gap:6px"><span style="' + SK + 'width:70%;height:10px"></span><span style="' + SK + 'width:45%;height:8px"></span></span><span style="' + SK + 'width:40px;height:8px"></span><span style="' + SK + 'width:56px;height:8px"></span></div>')
+          + '</div></div></div>';
+        lignes = $('[data-rm-rows]', box);
+      }
+      function rendu() {
+        tabs.forEach(function (t, i) {
+          var on = i === cur, f = $('.cv-sv-tab-fill', t);
+          t.classList.toggle('cv-sv-tab-on', on); t.setAttribute('aria-expanded', on ? 'true' : 'false');
+          var x = $('.cv-sv-tab-x', t); if (x) { x.setAttribute('aria-hidden', 'true'); txt(x, on ? '×' : '+'); }
+          if (f) { f.style.transition = 'height ' + (p === 0 ? '0ms' : '120ms linear'); f.style.height = on ? (hold ? 100 : Math.min(100, p * 100)) + '%' : '0%'; }
+        });
+        if (!box) return;
+        var m = MOBILE(); if (m !== mob) construire(m);
+        if (vu === cur) return; vu = cur;
+        var R = SV_RMO[cur % SV_RMO.length];
+        txt($('[data-rm-head]', box), svT(R.head));
+        lignes.innerHTML = R.rows.map(function (r, i) {
+          return '<div style="' + ROW + (REDUCE ? '' : 'animation:lsIn 380ms both;animation-delay:' + i * 60 + 'ms') + '"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(svT(r[0])) + '</span><span style="font-size:12px;' + OF_T3 + '">' + esc(svT(r[1])) + '</span></span>'
+            + '<span style="' + OF_MONO + 'font-size:13px;' + OF_T2 + '">' + svT(r[2]) + '</span><span style="display:inline-flex;align-items:center;gap:6px;' + OF_MONO + 'font-size:10px;letter-spacing:.06em;color:' + r[4] + '"><span style="width:6px;height:6px;border-radius:50%;background:' + r[4] + '"></span>' + svT(r[3]) + '</span></div>';
+        }).join('');
+      }
+      tabs.forEach(function (t, i) {
+        t.setAttribute('role', 'button');
+        t.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); cur = i; hold = true; p = 0; rendu(); });
+      });
+      addEventListener('resize', rendu);
+      rendu();
+      if (!REDUCE) setInterval(function () {
+        if (hold || document.hidden) return;
+        var r = sec.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+        p += 120 / 7000; if (p >= 1) { p = 0; cur = (cur + 1) % n; }
+        rendu();
+      }, 120);
+    });
+  }
+  function svGex() {
+    $$('[data-cv-sv-gex]').forEach(function (root) {
+      if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
+      svCss();
+      var st = $$('[data-cv-sv-gs]', root), vf = $('[data-cv-sv-gvf]', root), n = st.length;
+      if (!n) return;
+      st.forEach(function (s) {
+        ['.cv-sv-gs-n', '.cv-sv-gs-t'].forEach(function (q) { var e = $(q, s); if (e) e.style.transition = 'color 300ms'; });
+        var b = $('.cv-sv-gs-b', s), d = $('.cv-sv-gs-dot', s), f = $('.cv-sv-gs-fill', s);
+        if (b) b.style.transition = 'opacity 300ms'; if (d) d.style.transition = 'background-color 300ms,border-color 300ms'; if (f) f.style.transition = 'width 120ms linear';
+        s.style.transition = 'opacity 500ms';
+      });
+      if (vf) vf.style.transition = 'height 150ms linear';
+      function maj() {
+        var vh = innerHeight, r = root.getBoundingClientRect(), m = MOBILE();
+        var p = REDUCE ? 1 : m ? clamp((vh * 0.7 - r.top) / Math.max(1, r.height)) : clamp((vh * 0.85 - r.top) / (vh * 0.55));
+        if (vf) vf.style.height = (p * 100).toFixed(1) + '%';
+        st.forEach(function (s, i) {
+          var t = p * n - i, f = clamp(t), on = t > 0, vOn = p >= i / n + 0.02;
+          var nu = $('.cv-sv-gs-n', s), ti = $('.cv-sv-gs-t', s), b = $('.cv-sv-gs-b', s), d = $('.cv-sv-gs-dot', s), fl = $('.cv-sv-gs-fill', s);
+          if (fl) fl.style.width = (f * 100).toFixed(1) + '%';
+          if (m) {
+            s.style.opacity = vOn ? '1' : '.35';
+            if (nu) nu.style.color = '#6B6B4F'; if (ti) ti.style.color = '#081412'; if (b) b.style.opacity = '1';
+            if (d) css(d, { backgroundColor: vOn ? '#6B6B4F' : '#fff', borderColor: '#F5F7F5', boxShadow: '0 0 0 1px ' + (vOn ? '#6B6B4F' : '#DCE2DF') });
+          } else {
+            s.style.opacity = '1';
+            if (nu) nu.style.color = on ? '#6B6B4F' : 'rgba(8,20,18,.4)'; if (ti) ti.style.color = on ? '#081412' : 'rgba(8,20,18,.4)'; if (b) b.style.opacity = on ? '1' : '.4';
+            if (d) css(d, { backgroundColor: f >= 1 ? '#6B6B4F' : '#fff', borderColor: on ? '#6B6B4F' : '#B8C2BD', boxShadow: 'none' });
+          }
+        });
+      }
+      addEventListener('scroll', maj, { passive: true }); addEventListener('resize', maj); maj();
+    });
+  }
+  function svPortal() {
+    $$('[data-cv-illu="portal"]').forEach(function (box) {
+      if (box.hasAttribute('data-cv-pret')) return; box.setAttribute('data-cv-pret', '');
+      svCss();
+      var en = enCours(), SK = 'display:block;border-radius:2px;background:#DCE2DF;', G = 'display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid #DCE2DF;';
+      function eur(s) { return en ? '€' + s.replace(' €', '').replace(' ', ',') : s; }
+      box.style.minHeight = '0';
+      box.innerHTML = '<div style="background:#fff;border:1px solid #DCE2DF;border-radius:4px;overflow:hidden;box-shadow:0 24px 48px -24px rgba(8,20,18,.18);font-family:Inter,sans-serif;color:#081412">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #DCE2DF"><span style="font-size:13px;' + OF_T2 + '">' + svT('Espace investisseur') + '</span><span style="font-size:13px;font-weight:500">Claire M.</span></div>'
+        + '<div style="padding:24px 20px 20px;display:flex;flex-direction:column;gap:20px"><div style="display:flex;flex-direction:column;gap:6px"><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.1em;' + OF_T3 + '">' + svT('CAPITAL REMBOURSÉ') + '</span>'
+        + '<span style="display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px"><span style="' + OF_DISP + 'font-size:34px;letter-spacing:-.02em">' + eur('18 420 €') + '</span><span style="font-size:13px;' + OF_T3 + '">' + (en ? 'of €24,000 invested' : 'sur 24 000 € investis') + '</span></span>'
+        + '<span style="display:block;height:4px;background:#DCE2DF;border-radius:2px;overflow:hidden;margin-top:6px"><span style="display:block;width:77%;height:100%;background:#24826B"></span></span></div>'
+        + '<div style="display:flex;flex-direction:column">' + SV_PORTAL.map(function (r) {
+          return '<div style="' + G + 'padding:12px 0"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r[0]) + '</span><span style="font-size:12px;' + OF_T3 + '">' + esc(svT(r[1])) + '</span></span>'
+            + '<span style="' + OF_MONO + 'font-size:13px;' + OF_T2 + '">' + eur(r[2]) + '</span><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.06em;padding:4px 8px;border-radius:2px;color:' + r[4] + ';background:' + r[5] + '">' + svT(r[3]) + '</span></div>';
+        }).join('')
+        + '<div class="cv-sv-sk" aria-hidden="true" style="' + G + 'padding:14px 0;opacity:.7"><span style="display:flex;flex-direction:column;gap:6px"><span style="' + SK + 'width:65%;height:10px"></span><span style="' + SK + 'width:40%;height:8px"></span></span><span style="' + SK + 'width:48px;height:8px"></span><span style="' + SK + 'width:64px;height:16px"></span></div>'
+        + '</div></div></div>';
+    });
+  }
+
+  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
