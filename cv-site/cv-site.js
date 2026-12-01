@@ -2518,7 +2518,10 @@
       + '.cv-sv-js .cv-sv-tab:not(.cv-sv-tab-on) .cv-sv-tab-b{display:none}.cv-sv-js .cv-sv-tab-on .cv-sv-tab-b{animation:lsIn 350ms both}'
       + '.cv-sv-tab-x{transition:transform 300ms cubic-bezier(.3,0,0,1),color 300ms,border-color 300ms}.cv-sv-tab-on .cv-sv-tab-x{color:#6B6B4F;border-color:#6B6B4F}'
       + '.cv-sv-steps-w{scrollbar-width:none}.cv-sv-steps-w::-webkit-scrollbar{display:none}'
-      + '@media (max-width:767px){.cv-sv-sk{display:none!important}}@media (max-width:520px){.cv-sv-nav-d{display:none!important}}'
+      + '@media (max-width:767px){.cv-sv-sk{display:none!important}.cv-sv-nav{display:none!important}'
+      + '.cv-sv-sin,.cv-sv-spv,.cv-sv-gex-top,.cv-sv-gex-mid,.cv-sv-gex-bot{padding-left:20px!important;padding-right:20px!important}'
+      + '.cv-sv-sin,.cv-sv-spv,.cv-sv-gex-top{padding-top:72px!important}.cv-sv-sin,.cv-sv-spv,.cv-sv-gex-bot{padding-bottom:72px!important}'
+      + '.cv-sv-h2a,.cv-sv-h2b,.cv-sv-h2c{font-size:36px!important;line-height:1.06!important}.cv-sv-p16,.cv-sv-p46,.cv-sv-tt p,.cv-sv-col p{font-size:15px!important;line-height:1.55!important}}'
       + '@media (prefers-reduced-motion:reduce){.cv-sv-js .cv-sv-tab-on .cv-sv-tab-b{animation:none}}';
     document.head.appendChild(s);
   }
@@ -2598,9 +2601,13 @@
         ls.forEach(function (a) { var on = a.getAttribute('data-cv-sv-nav-a') === c; a.classList.toggle('cv-sv-nav-on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       }
       addEventListener('scroll', maj, { passive: true }); addEventListener('resize', maj); maj();
-      // Ancres de la page : la section arrive juste sous le header et le sous-menu (data-cv-ancre="48" : 48 px de marge en plus).
+      // Ancres de la page. Avec le sous-menu (ordinateur, tablette) : RMO arrive surtitre juste sous le sous-menu (tout le bloc tient à l'écran),
+      // GEX garde 72 px d'air au-dessus de la section. Sans sous-menu (mobile) : la section arrive sous le header.
+      var MARGES = { rmo: -94, gex: 72 };
       function aller(el, doux) {
-        var haut = (parseFloat(getComputedStyle(nav).top) || 0) + nav.offsetHeight, marge = +(el.getAttribute('data-cv-ancre') || 0);
+        var visible = nav.offsetHeight > 0, hd = $('.cv-hd');
+        var haut = visible ? (parseFloat(getComputedStyle(nav).top) || 0) + nav.offsetHeight : (hd ? hd.offsetHeight : 0);
+        var marge = visible ? (MARGES[el.id] || 0) : 0;
         scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - haut - marge), behavior: doux && !REDUCE ? 'smooth' : 'auto' });
       }
       function cible(h) { var id = (h || '').replace(/^#/, ''), el = id && id !== 'devis' && document.getElementById(id); return el && /^cv-sv-sec/.test(el.className) ? el : null; }
