@@ -2761,14 +2761,15 @@
   /* ---------- Loan Servicing : questionnaire de devis ----------
      [data-cv-sv-devis] (section #devis) : questionnaire en étapes rendu ici, le même dans le popup ouvert par tous les liens #devis.
      data-cv-form = identifiant (formGuid) du formulaire HubSpot ; envoi par l'API Forms (hutk, page, consentement RGPD).
+     Les réponses partent avec les noms et valeurs internes des propriétés HubSpot (typologie_ia sur l'entreprise, les autres sur le contact).
      Étape « contentieux » seulement si la gestion extinctive est cochée. Champ caché anti-robots. Après l'envoi :
      confirmation puis calendrier HubSpot (data-cv-cal) avec les coordonnées pré-remplies. Les valeurs envoyées restent en français. */
   var SV_Q = [
-    { id: 'acteur', prop: 'servicing_type_acteur', title: 'Vous êtes', hint: 'Une seule réponse', opts: ['Plateforme de financement participatif', 'Fonds de dette', 'Banque ou établissement de crédit', 'Family office', 'Autre'] },
-    { id: 'besoin', prop: 'servicing_besoin', title: 'Quel est votre besoin ?', hint: 'Plusieurs réponses possibles', multi: true, opts: ['Représentation de la masse (RMO)', 'Gestion extinctive (GEX)', 'Création et administration de SPV'] },
-    { id: 'ops', prop: 'servicing_nb_operations', title: 'Combien d’opérations sont concernées ?', hint: 'Estimation suffisante', opts: ['1 à 5', '6 à 20', '21 à 50', 'Plus de 50'] },
-    { id: 'montant', prop: 'servicing_encours', title: 'Quel est le montant total des créances ?', hint: 'Encours restant dû, toutes opérations confondues', opts: ['Moins de 5 M€', '5 à 20 M€', '20 à 100 M€', 'Plus de 100 M€'] },
-    { id: 'contentieux', prop: 'servicing_part_contentieux', title: 'Quelle part du portefeuille est en contentieux ?', hint: 'Pour la gestion extinctive', opts: ['Aucune', 'Moins de 10 %', '10 à 30 %', 'Plus de 30 %'], gex: true },
+    { id: 'acteur', prop: 'typologie_ia', obj: '0-2', vals: ['Plateforme d’investissement', 'Fonds de dette', 'Groupe bancaire', 'Family Office', ''], title: 'Vous êtes', hint: 'Une seule réponse', opts: ['Plateforme de financement participatif', 'Fonds de dette', 'Banque ou établissement de crédit', 'Family office', 'Autre'] },
+    { id: 'besoin', prop: 'dernier_devis_loan_servicing_demande', vals: ['rmo', 'gex', 'creation_administration_spv'], title: 'Quel est votre besoin ?', hint: 'Plusieurs réponses possibles', multi: true, opts: ['Représentation de la masse (RMO)', 'Gestion extinctive (GEX)', 'Création et administration de SPV'] },
+    { id: 'ops', prop: 'nombre_operations_concernees_devis_loan_servicing', vals: ['1_5', '6_20', '21_50', 'Plus_50'], title: 'Combien d’opérations sont concernées ?', hint: 'Estimation suffisante', opts: ['1 à 5', '6 à 20', '21 à 50', 'Plus de 50'] },
+    { id: 'montant', prop: 'encours_creances_dernier_devis_loan_servicing', vals: ['Moins_5M€', '5_20M€', '20_100M€', 'Plus_100M€'], title: 'Quel est le montant total des créances ?', hint: 'Encours restant dû, toutes opérations confondues', opts: ['Moins de 5 M€', '5 à 20 M€', '20 à 100 M€', 'Plus de 100 M€'] },
+    { id: 'contentieux', prop: 'part_du_portefeuille_en_contentieux_dernier_devis_loan_servicing', vals: ['aucune', 'moins_10%', '10_30%', 'plus_30%'], title: 'Quelle part du portefeuille est en contentieux ?', hint: 'Pour la gestion extinctive', opts: ['Aucune', 'Moins de 10 %', '10 à 30 %', 'Plus de 30 %'], gex: true },
     { id: 'contact', title: 'Vos coordonnées', hint: 'Pour recevoir votre proposition', contact: true }
   ];
   var SV_CHAMPS = [['firstname', 'Prénom', 'Prénom', 'given-name', 'text'], ['lastname', 'Nom', 'Nom', 'family-name', 'text'], ['company', 'Société', 'Nom de la société', 'organization', 'text'], ['email', 'E-mail professionnel', 'nom@societe.fr', 'email', 'email']];
@@ -2849,7 +2850,12 @@
       var hp = $('input[name="site_web"]', host);
       if (hp && hp.value) { etat = 'ok'; rendu('titre'); return; }
       var champs = [];
-      flow().forEach(function (q) { if (q.prop) champs.push({ objectTypeId: '0-1', name: q.prop, value: q.multi ? (ans[q.id] || []).join(';') : ans[q.id] }); });
+      // Valeurs internes HubSpot (table de correspondance fournie par Covalt) ; une réponse sans correspondance (« Autre ») n'est pas envoyée.
+      flow().forEach(function (q) {
+        if (!q.prop) return;
+        var v = (q.multi ? ans[q.id] || [] : [ans[q.id]]).map(function (o) { return q.vals[q.opts.indexOf(o)]; }).filter(Boolean).join(';');
+        if (v) champs.push({ objectTypeId: q.obj || '0-1', name: q.prop, value: v });
+      });
       SV_CHAMPS.forEach(function (c) { champs.push({ objectTypeId: '0-1', name: c[0], value: ans[c[0]].trim() }); });
       var ctx = { pageUri: location.href, pageName: document.title }, hutk = cookie('hubspotutk');
       if (hutk) ctx.hutk = hutk;
