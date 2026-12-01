@@ -2941,6 +2941,86 @@
       }, true);
     });
   }
-  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* ---------- Page Loan Connect ----------
+     [data-cv-illu="lc-deals"] : illustration du hero (critères du prêteur, dossiers qualifiés qui arrivent une fois, 3,2 s ;
+     le premier dossier déplie son « Security Package proposé », chaque dossier se déplie au clic). */
+  var CN_EN = {};
+  function cnT(s) { return enCours() && CN_EN[s] ? CN_EN[s] : s; }
+  var cnStyle = false;
+  function cnCss() {
+    if (cnStyle) return; cnStyle = true;
+    ofCss();
+    var s = document.createElement('style');
+    s.textContent = '@keyframes cvLcLive{0%,100%{opacity:1}50%{opacity:.3}}'
+      + '.cv-lc-btn{transition:background-color 200ms}.cv-lc-btn:hover{background-color:#005A78;color:#fff}.cv-lc-btn2{transition:border-color 200ms}.cv-lc-btn2:hover{border-color:#081412;color:#081412}'
+      + '.cv-lc-in a:focus-visible,.cv-lc-ill button:focus-visible{outline:2px solid #007AA3;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){.cv-lc-ill *{animation:none!important;transition:none!important}}';
+    document.head.appendChild(s);
+  }
+  var CN_CHIPS = ['Immobilier', '1 – 5 M€', '24 – 48 mois', 'In fine'];
+  var CN_DEALS = [
+    { name: 'Promotion résidentielle · Lyon', f: [['Montant', '3 M€'], ['Type', 'Immobilier'], ['Durée', '36 mois'], ['Remboursement', 'In fine']], g: [['Fiducie-sûreté', '≈ 12 000 €/an'], ['Hypothèque + Agency', '≈ 6 500 €/an']] },
+    { name: 'Réhabilitation de bureaux · Lille', f: [['Montant', '1,8 M€'], ['Type', 'Immobilier'], ['Durée', '24 mois'], ['Remboursement', 'In fine']], g: [['Fiducie-sûreté', '≈ 9 500 €/an'], ['Hypothèque + Agency', '≈ 5 000 €/an']] }
+  ];
+  function cnHero() {
+    $$('[data-cv-illu="lc-deals"]').forEach(function (box) {
+      if (box.hasAttribute('data-cv-pret')) return; box.setAttribute('data-cv-pret', '');
+      cnCss();
+      var M = MOBILE(), FIN = 3200, ARR = [200, 550], SK = 900, OUV = 1500, t = REDUCE ? FIN : 0, force = {}, horloge = null;
+      var deals = CN_DEALS.slice(0, M ? 1 : 2);
+      var carte = 'background:#fff;border:1px solid #DCE2DF;border-radius:4px;box-shadow:0 1px 2px rgba(23,33,28,.06),0 10px 28px -6px rgba(23,33,28,.16);';
+      var h = '<div style="position:absolute;inset:0;background:#007AA3"></div>'
+        + (M ? '' : '<div style="position:absolute;top:22px;left:88px;right:16px;height:40px;background:rgba(255,255,255,.3)"></div>')
+        + '<div style="position:relative;margin-right:' + (M ? '-8px' : '-24px') + ';display:flex;flex-direction:column;gap:14px;font-family:Inter,sans-serif;color:#081412">'
+        + '<div style="' + carte + 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 16px;padding:16px 20px">'
+        + '<div style="display:flex;flex-direction:column;gap:10px;min-width:0"><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.1em;' + OF_T3 + '">' + esc(cnT('VOS CRITÈRES')) + '</span>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:6px">' + CN_CHIPS.map(function (c) { return '<span style="padding:4px 9px;border-radius:4px;background:#EEF6F9;border:1px solid #B8D8E6;font-size:12px;line-height:1.3;color:#005A78">' + esc(cnT(c)) + '</span>'; }).join('') + '</div></div>'
+        + '<span style="display:inline-flex;align-items:center;gap:7px;flex:none;font-size:12px;' + OF_T2 + '"><span style="width:6px;height:6px;border-radius:50%;background:#007AA3;animation:cvLcLive 1.6s infinite"></span><span data-n aria-live="polite"></span></span></div>';
+      deals.forEach(function (d, i) {
+        var champs = M ? d.f.slice(0, 3) : d.f;
+        h += '<div data-d="' + i + '" style="' + carte + 'transition:opacity 400ms,transform 500ms cubic-bezier(.2,0,0,1)">'
+          + '<div style="padding:14px 20px 12px;display:flex;flex-direction:column;gap:10px"><span style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cnT(d.name)) + '</span>'
+          + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px 12px">' + champs.map(function (f) { return '<div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:11px;' + OF_T3 + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(cnT(f[0])) + '</span><span style="' + OF_DISP + 'font-size:16px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(cnT(f[1])) + '</span></div>'; }).join('') + '</div></div>'
+          + '<div data-sp style="margin:0 20px 14px;border:1px solid #DCE2DF;background:#fff;border-radius:4px;transition:background 300ms,border-color 300ms">'
+          + '<button type="button" data-tg="' + i + '" aria-expanded="false" style="all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;cursor:pointer">'
+          + '<span style="display:flex;gap:8px;align-items:center;min-width:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#007AA3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg><span style="font-size:13px;font-weight:500;color:#005A78">' + esc(cnT('Security Package proposé')) + '</span></span>'
+          + '<span style="display:flex;gap:10px;align-items:center;flex:none"><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.1em;' + OF_T3 + '">' + esc(cnT('INDICATIF')) + '</span><svg data-ch width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#005A78" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 300ms" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button>'
+          + '<div data-rw style="display:grid;grid-template-rows:0fr;transition:grid-template-rows 450ms cubic-bezier(.2,0,0,1)"><div style="overflow:hidden;min-height:0"><div style="padding:0 12px 6px;display:flex;flex-direction:column">'
+          + d.g.map(function (g) { return '<div data-g style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #B8D8E6;transition:opacity 300ms"><span style="font-size:13px">' + esc(cnT(g[0])) + '</span><span style="' + OF_MONO + 'font-size:12px;color:#005A78;white-space:nowrap">' + esc(cnT(g[1])) + '</span></div>'; }).join('')
+          + '</div></div></div></div></div>';
+      });
+      if (!M) h += '<div data-sk style="background:#fff;border:1px solid #DCE2DF;border-radius:4px;box-shadow:0 1px 2px rgba(23,33,28,.05),0 6px 18px -6px rgba(23,33,28,.12);padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px;transition:opacity 400ms,transform 500ms cubic-bezier(.2,0,0,1)" aria-hidden="true">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="display:block;width:46%;height:9px;background:#DCE2DF;border-radius:2px"></span><span style="display:block;width:64px;height:7px;background:#E6EAE8;border-radius:2px"></span></div>'
+        + '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">' + ['70%', '80%', '60%', '75%'].map(function (w) { return '<span style="display:block;height:7px;width:' + w + ';background:#E6EAE8;border-radius:2px"></span>'; }).join('') + '</div></div>';
+      h += '</div>';
+      box.innerHTML = h;
+      var nEl = $('[data-n]', box), cartes = $$('[data-d]', box), sk = $('[data-sk]', box);
+      function maj() {
+        var n = ARR.filter(function (a, i) { return i < deals.length && t >= a; }).length + (sk && t >= SK ? 1 : 0);
+        txt(nEl, n ? n + ' ' + cnT(n > 1 ? 'nouveaux dossiers' : 'nouveau dossier') : cnT('Recherche en cours'));
+        cartes.forEach(function (c, i) {
+          var on = t >= ARR[i], ouvert = force[i] !== undefined ? force[i] : (i === 0 && t >= OUV);
+          css(c, { opacity: on ? '1' : '0', transform: on ? 'none' : 'translateY(10px)' });
+          css($('[data-sp]', c), { background: ouvert ? '#EEF6F9' : '#fff', borderColor: ouvert ? '#B8D8E6' : '#DCE2DF' });
+          $('[data-rw]', c).style.gridTemplateRows = ouvert ? '1fr' : '0fr';
+          $('[data-ch]', c).style.transform = 'rotate(' + (ouvert ? 180 : 0) + 'deg)';
+          $('[data-tg]', c).setAttribute('aria-expanded', String(ouvert));
+          $$('[data-g]', c).forEach(function (g, k) { css(g, { opacity: ouvert ? '1' : '0', transitionDelay: ouvert ? (150 + k * 120) + 'ms' : '0ms' }); });
+        });
+        if (sk) css(sk, { opacity: t >= SK ? '1' : '0', transform: t >= SK ? 'none' : 'translateY(10px)' });
+      }
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-tg]'); if (!b) return;
+        var i = +b.getAttribute('data-tg'), cur = force[i] !== undefined ? force[i] : (i === 0 && t >= OUV);
+        force[i] = !cur; maj();
+      });
+      maj();
+      if (!REDUCE) watch(box, 0.3, function (v) {
+        if (!v || horloge || t >= FIN) return;
+        horloge = setInterval(function () { t += 50; maj(); if (t >= FIN) clearInterval(horloge); }, 50);
+      });
+    });
+  }
+  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
