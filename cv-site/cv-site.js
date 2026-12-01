@@ -2604,9 +2604,15 @@
         scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - haut - marge), behavior: doux && !REDUCE ? 'smooth' : 'auto' });
       }
       function cible(h) { var id = (h || '').replace(/^#/, ''), el = id && id !== 'devis' && document.getElementById(id); return el && /^cv-sv-sec/.test(el.className) ? el : null; }
-      document.addEventListener('click', function (e) {
-        var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || a.hasAttribute('data-meet')) return;
+      // Le défilement d'ancre natif de Webflow ignore le sous-menu collant : ces liens reçoivent une cible neutre et sont gérés ici.
+      $$('a[href^="#"]').forEach(function (a) {
+        if (a.hasAttribute('data-meet')) return;
         var el = cible(a.getAttribute('href')); if (!el) return;
+        a.setAttribute('data-cv-go', el.id); a.setAttribute('href', '#vers-' + el.id);
+      });
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-cv-go]'); if (!a) return;
+        var el = document.getElementById(a.getAttribute('data-cv-go')); if (!el) return;
         e.preventDefault(); e.stopPropagation(); aller(el, true);
         if (history.replaceState) history.replaceState(null, '', '#' + el.id);
       }, true);
