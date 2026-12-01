@@ -2952,6 +2952,7 @@
     ofCss();
     var s = document.createElement('style');
     s.textContent = '@keyframes cvLcLive{0%,100%{opacity:1}50%{opacity:.3}}@keyframes cvLcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}'
+      + '.cv-lc-sp-ul{list-style:none;padding-left:0}'
       + '.cv-lc-sp-li{background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2718%27 height=%2718%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%238FD0E8%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 6 9 17l-5-5%27/%3E%3C/svg%3E") no-repeat 0 2px}'
       + '.cv-lc-sp-btn,.cv-lc-ct-btn{transition:background-color 200ms}.cv-lc-sp-btn:hover{background-color:#008FBF;color:#fff}.cv-lc-ct-btn:hover{background-color:#EEF6F9;color:#005A78}'
       + '.cv-lc-sp-lk{text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.4);transition:text-decoration-color 200ms}.cv-lc-sp-lk:hover{color:#fff;text-decoration-color:#fff}.cv-lc-fq-l{text-underline-offset:3px}.cv-lc-fq-l:hover{color:#18594A}'
