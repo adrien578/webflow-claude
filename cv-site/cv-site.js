@@ -3283,6 +3283,23 @@
       }, 3600);
     });
   }
-  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); cnSecu(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* Textes fixes que Webflow ne sait pas traduire (spans voisins d'une image ou d'un champ) : traduits ici sur les pages anglaises. */
+  var FX_EN = {
+    '01 — Sourcer': '01 — Source', '02 — Sécuriser': '02 — Secure', '03 — Administrer': '03 — Manage',
+    'Sourcer': 'Source', 'Sécuriser': 'Secure', 'Administrer': 'Manage',
+    'Origination de financements qualifiés': 'Origination of qualified loans', 'Sécurisation des financements': 'Loan security', 'Services tiers associés au financement': 'Third-party loan services',
+    'MONTANT DE VOTRE FINANCEMENT': 'YOUR LOAN AMOUNT', 'Montant de votre financement': 'Your loan amount',
+    '* Estimation brute indicative du tarif annuel le plus bas, hors frais de mise en place. Le tarif définitif dépend de l\'actif et de la structure de l\'opération.': '* Indicative gross estimate of the lowest annual fee, excluding set-up costs. The final fee depends on the asset and the structure of the deal.',
+    'Coût comparé': 'Cost comparison', 'Fiducie-sûreté ou Agency : quelle protection pour votre opération ?': 'Security trust or Agency: which protection for your deal?'
+  };
+  function enFixe() {
+    if (!enCours()) return;
+    $$('.cv-of-tab-k,.cv-of-tab-cl,.cv-of-tab-s,.cv-px-lbl,.cv-px-note,.cv-comparateur .cv-hm-k,.cv-cmp-t').forEach(function (e) {
+      if (e.children.length) return;
+      var t = (e.textContent || '').replace(/’/g, '\'').replace(/\s+/g, ' ').trim();
+      if (FX_EN[t]) e.textContent = FX_EN[t];
+    });
+  }
+  function init() { enFixe(); siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); cnSecu(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
