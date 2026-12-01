@@ -2952,6 +2952,10 @@
     ofCss();
     var s = document.createElement('style');
     s.textContent = '@keyframes cvLcLive{0%,100%{opacity:1}50%{opacity:.3}}@keyframes cvLcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}'
+      + '.cv-lc-sp-li{background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2718%27 height=%2718%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%238FD0E8%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 6 9 17l-5-5%27/%3E%3C/svg%3E") no-repeat 0 2px}'
+      + '.cv-lc-sp-btn,.cv-lc-ct-btn{transition:background-color 200ms}.cv-lc-sp-btn:hover{background-color:#008FBF;color:#fff}.cv-lc-ct-btn:hover{background-color:#EEF6F9;color:#005A78}'
+      + '.cv-lc-sp-lk{text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.4);transition:text-decoration-color 200ms}.cv-lc-sp-lk:hover{color:#fff;text-decoration-color:#fff}.cv-lc-fq-l{text-underline-offset:3px}.cv-lc-fq-l:hover{color:#18594A}'
+      + '.cv-lc-sp-sec a:focus-visible,.cv-lc-ct-sec a:focus-visible{outline:2px solid #fff;outline-offset:2px}'
       + '.cv-lc-fi{transition:background-color 200ms,border-color 200ms}.cv-lc-fi:hover{border-color:#B8D8E6;background-color:#EEF6F9}.cv-lc-fi-ch{margin-left:auto;display:none;color:#007AA3;transition:transform 300ms cubic-bezier(.2,0,0,1)}'
       + '@media (max-width:767px){.cv-lc-fi-ch{display:flex}.cv-lc-fi-b{padding-top:10px}}.cv-lc-sin a:focus-visible,.cv-lc-et a:focus-visible,.cv-lc-fi-hd:focus-visible{outline:2px solid #007AA3;outline-offset:2px}'
       + '.cv-lc-btn{transition:background-color 200ms}.cv-lc-btn:hover{background-color:#005A78;color:#fff}.cv-lc-btn2{transition:border-color 200ms}.cv-lc-btn2:hover{border-color:#081412;color:#081412}'
@@ -3235,6 +3239,45 @@
       });
     });
   }
-  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* [data-cv-illu="lc-secu"] : exemple de garanties recommandées du Security Package (2 exemples en alternance toutes les 3,6 s, fondu de 250 ms).
+     Carte d'illustration seulement : aucun bouton pour tester, simuler ou comparer. */
+  var CN_CMP = [
+    { m: '2,4 M€', d: '24 mois', a: 'Immeuble', n: 24, f: 11000, g: 6000, gl: 'Hypothèque + Agency' },
+    { m: '850 k€', d: '18 mois', a: 'Parts de société', n: 18, f: 9000, g: 4500, gl: 'Nantissement + Agency' }
+  ];
+  function cnSecu() {
+    $$('[data-cv-illu="lc-secu"]').forEach(function (box) {
+      if (box.hasAttribute('data-cv-pret')) return; box.setAttribute('data-cv-pret', '');
+      cnCss();
+      var i = 0, vu = false, mx = Math.max.apply(null, CN_CMP.map(function (x) { return x.f; })), mono = OF_MONO + 'font-size:10px;letter-spacing:.1em;' + OF_T3;
+      function num(n) { return Math.round(n).toLocaleString(enCours() ? 'en-GB' : 'fr-FR').replace(/[  ]/g, ' '); }
+      function ligne(k, n) { return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">'
+        + '<span style="display:flex;flex-direction:column;gap:6px"><span data-f data-nom="' + k + '" style="font-size:14px;font-weight:500;transition:opacity 250ms"></span><span style="display:flex;align-items:center;gap:8px"><span style="display:flex;gap:3px">'
+        + [0, 1, 2, 3, 4].map(function (q) { return '<span style="width:10px;height:10px;border-radius:2px;background:' + (q < n ? '#007AA3' : '#DCE2DF') + '"></span>'; }).join('') + '</span><span style="font-size:11px;' + OF_T3 + '">' + esc(cnT('Protection')) + '</span></span></span>'
+        + '<span data-f style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;transition:opacity 250ms"><span data-cout="' + k + '" style="' + OF_MONO + 'font-size:13px"></span><span data-total="' + k + '" style="font-size:11px;' + OF_T3 + '"></span></span></div>'
+        + '<div style="height:8px;background:#F5F7F5;border-radius:2px;overflow:hidden"><div data-bar="' + k + '" style="height:100%;width:0;background:' + (k ? '#007AA3' : 'rgba(0,122,163,.5)') + ';border-radius:2px;transition:width 700ms cubic-bezier(.2,.7,.2,1)"></div></div></div>'; }
+      box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border-bottom:1px solid #DCE2DF;font-family:Inter,sans-serif"><span style="display:flex;align-items:center;gap:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007AA3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg><span style="font-size:14px;font-weight:500">' + esc(cnT('Garanties recommandées')) + '</span></span><span style="' + mono + '">' + esc(cnT('EXEMPLE')) + '</span></div>'
+        + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #DCE2DF">' + ['Montant', 'Durée', 'Actif'].map(function (k, j) { return '<div style="display:flex;flex-direction:column;gap:4px;padding:12px 16px;' + (j ? 'border-left:1px solid #DCE2DF' : '') + '"><span style="' + mono + 'text-transform:uppercase">' + esc(cnT(k)) + '</span><span data-f data-champ="' + j + '" style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity 250ms"></span></div>'; }).join('') + '</div>'
+        + '<div style="display:flex;flex-direction:column;gap:18px;padding:18px 16px">' + ligne(0, 4) + ligne(1, 5) + '</div>'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid #DCE2DF;font-size:12px;' + OF_T2 + '"><span>' + esc(cnT('Coût annuel estimé HT')) + '</span><span style="display:flex;gap:4px">' + CN_CMP.map(function () { return '<span data-pt style="width:6px;height:6px;border-radius:50%;transition:background 300ms"></span>'; }).join('') + '</span></div>';
+      function rendu() {
+        var c = CN_CMP[i], rows = [[c.gl, c.g], ['Fiducie-sûreté', c.f]];
+        [c.m, c.d, c.a].forEach(function (v, j) { txt($('[data-champ="' + j + '"]', box), cnT(v)); });
+        rows.forEach(function (r, k) {
+          txt($('[data-nom="' + k + '"]', box), cnT(r[0])); txt($('[data-cout="' + k + '"]', box), num(r[1]) + ' ' + cnT('€/an'));
+          txt($('[data-total="' + k + '"]', box), num(r[1] * c.n / 12) + ' € ' + cnT('sur') + ' ' + cnT(c.d));
+          $('[data-bar="' + k + '"]', box).style.width = (r[1] / mx * 100) + '%';
+        });
+        $$('[data-pt]', box).forEach(function (p, k) { p.style.background = k === i ? '#007AA3' : '#DCE2DF'; });
+      }
+      rendu(); watch(box, 0.2, function (v) { vu = v; });
+      if (!REDUCE) setInterval(function () {
+        if (!vu || document.hidden) return;
+        $$('[data-f]', box).forEach(function (f) { f.style.opacity = '0'; });
+        setTimeout(function () { i = (i + 1) % CN_CMP.length; rendu(); $$('[data-f]', box).forEach(function (f) { f.style.opacity = '1'; }); }, 250);
+      }, 3600);
+    });
+  }
+  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); cnSecu(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
