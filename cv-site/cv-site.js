@@ -2517,6 +2517,12 @@
       + '.cv-sv-js .cv-sv-tab-on .cv-sv-tab-n{color:#6B6B4F}.cv-sv-js .cv-sv-tab-on .cv-sv-tab-t{color:#081412}.cv-sv-js .cv-sv-tab-on .cv-sv-tab-trk{background-color:#DCE2DF}'
       + '.cv-sv-js .cv-sv-tab:not(.cv-sv-tab-on) .cv-sv-tab-b{display:none}.cv-sv-js .cv-sv-tab-on .cv-sv-tab-b{animation:lsIn 350ms both}'
       + '.cv-sv-tab-x{transition:transform 300ms cubic-bezier(.3,0,0,1),color 300ms,border-color 300ms}.cv-sv-tab-on .cv-sv-tab-x{color:#6B6B4F;border-color:#6B6B4F}'
+      + '.cv-sv-dvp{position:fixed;inset:0;z-index:2147483000;background:rgba(8,20,18,.55);display:none;place-items:center;padding:12px}'
+      + '.cv-sv-dvp-box{width:100%;max-width:640px;max-height:100%;background:#fff;border-radius:4px;box-shadow:0 24px 64px rgba(8,20,18,.3);display:flex;flex-direction:column;overflow:hidden;animation:cvBump 500ms cubic-bezier(.3,0,0,1) both}'
+      + '.cv-sv-dvp-x{flex:none;width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid #DCE2DF;border-radius:4px;color:rgba(8,20,18,.62);cursor:pointer;padding:0}.cv-sv-dvp-x:hover{border-color:#081412;color:#081412}'
+      + '[data-cv-sv-devis] button:focus-visible,[data-cv-sv-devis] input:focus-visible,[data-cv-sv-devis] a:focus-visible,.cv-sv-dvp button:focus-visible,.cv-sv-dvp input:focus-visible,.cv-sv-dvp a:focus-visible{outline:2px solid #24826B;outline-offset:2px}'
+      + '@media (max-width:767px){.cv-sv-dvp{place-items:end stretch;padding:0}.cv-sv-dvp-box{max-width:none;max-height:92%;border-radius:4px 4px 0 0}}'
+      + '@media (prefers-reduced-motion:reduce){.cv-sv-dvp-box{animation:none}}'
       + '.cv-sv-steps-w{scrollbar-width:none}.cv-sv-steps-w::-webkit-scrollbar{display:none}'
       + '@media (max-width:767px){.cv-sv-sk{display:none!important}.cv-sv-nav-d{display:none!important}'
       + '.cv-sv-sin,.cv-sv-spv,.cv-sv-gex-top,.cv-sv-gex-mid,.cv-sv-gex-bot{padding-left:20px!important;padding-right:20px!important}'
@@ -2592,7 +2598,7 @@
     $$('[data-cv-sv-nav]').forEach(function (nav) {
       if (nav.hasAttribute('data-cv-pret')) return; nav.setAttribute('data-cv-pret', '');
       svCss();
-      var ls = $$('[data-cv-sv-nav-a]', nav), fin = document.getElementById('references'), cur = null;
+      var ls = $$('[data-cv-sv-nav-a]', nav), fin = document.getElementById('devis') || document.getElementById('references'), cur = null;
       function maj() {
         var c = '', seuil = Math.max(260, innerHeight * .4);
         ls.forEach(function (a) { var el = document.getElementById(a.getAttribute('data-cv-sv-nav-a')); if (el && el.getBoundingClientRect().top < seuil) c = a.getAttribute('data-cv-sv-nav-a'); });
@@ -2752,6 +2758,180 @@
     });
   }
 
-  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* ---------- Loan Servicing : questionnaire de devis ----------
+     [data-cv-sv-devis] (section #devis) : questionnaire en étapes rendu ici, le même dans le popup ouvert par tous les liens #devis.
+     data-cv-form = identifiant (formGuid) du formulaire HubSpot ; envoi par l'API Forms (hutk, page, consentement RGPD).
+     Étape « contentieux » seulement si la gestion extinctive est cochée. Champ caché anti-robots. Après l'envoi :
+     confirmation puis calendrier HubSpot (data-cv-cal) avec les coordonnées pré-remplies. Les valeurs envoyées restent en français. */
+  var SV_Q = [
+    { id: 'acteur', prop: 'servicing_type_acteur', title: 'Vous êtes', hint: 'Une seule réponse', opts: ['Plateforme de financement participatif', 'Fonds de dette', 'Banque ou établissement de crédit', 'Family office', 'Autre'] },
+    { id: 'besoin', prop: 'servicing_besoin', title: 'Quel est votre besoin ?', hint: 'Plusieurs réponses possibles', multi: true, opts: ['Représentation de la masse (RMO)', 'Gestion extinctive (GEX)', 'Création et administration de SPV'] },
+    { id: 'ops', prop: 'servicing_nb_operations', title: 'Combien d’opérations sont concernées ?', hint: 'Estimation suffisante', opts: ['1 à 5', '6 à 20', '21 à 50', 'Plus de 50'] },
+    { id: 'montant', prop: 'servicing_encours', title: 'Quel est le montant total des créances ?', hint: 'Encours restant dû, toutes opérations confondues', opts: ['Moins de 5 M€', '5 à 20 M€', '20 à 100 M€', 'Plus de 100 M€'] },
+    { id: 'contentieux', prop: 'servicing_part_contentieux', title: 'Quelle part du portefeuille est en contentieux ?', hint: 'Pour la gestion extinctive', opts: ['Aucune', 'Moins de 10 %', '10 à 30 %', 'Plus de 30 %'], gex: true },
+    { id: 'contact', title: 'Vos coordonnées', hint: 'Pour recevoir votre proposition', contact: true }
+  ];
+  var SV_CHAMPS = [['firstname', 'Prénom', 'Prénom', 'given-name', 'text'], ['lastname', 'Nom', 'Nom', 'family-name', 'text'], ['company', 'Société', 'Nom de la société', 'organization', 'text'], ['email', 'E-mail professionnel', 'nom@societe.fr', 'email', 'email']];
+  var SV_CONSENT = 'J’accepte que Covalt utilise ces informations pour traiter ma demande de devis et me recontacter.';
+  function svEvt(nom, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', nom, params || {});
+      else { window.dataLayer = window.dataLayer || []; var d = { event: nom }; for (var k in (params || {})) d[k] = params[k]; window.dataLayer.push(d); }
+    } catch (e) {}
+  }
+  function svQuestionnaire(host, guid, cal, lieu) {
+    var step = 0, ans = {}, etat = 'form', vu = false, envoiEnCours = false, erreurEnvoi = false, montrer = false;
+    var M = lieu === 'popup' && MOBILE();
+    function flow() { return SV_Q.filter(function (q) { return !q.gex || (ans.besoin || []).indexOf('Gestion extinctive (GEX)') >= 0; }); }
+    function mail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v || ''); }
+    function manque(q) {
+      if (!q.contact) return q.multi ? !(ans[q.id] || []).length : !ans[q.id];
+      return !(ans.firstname || '').trim() || !(ans.lastname || '').trim() || !(ans.company || '').trim() || !mail((ans.email || '').trim()) || !ans.consent;
+    }
+    function ouvert() { if (vu) return; vu = true; svEvt('servicing_devis_ouverture', { emplacement: lieu }); }
+    function rendu(focus) {
+      var f = flow(); if (step > f.length - 1) step = f.length - 1;
+      var q = f[step], pad = MOBILE() ? '20px 20px 24px' : '24px 24px 28px', h = '';
+      h += '<div style="display:flex;gap:4px;padding:' + (MOBILE() ? '16px 20px 0' : '20px 24px 0') + '">' + f.map(function (_, i) { return '<span style="flex:1;height:2px;background:' + (etat === 'ok' || i <= step ? '#24826B' : '#DCE2DF') + ';transition:background 300ms"></span>'; }).join('') + '</div>';
+      if (etat === 'ok') {
+        h += '<div style="display:flex;flex-direction:column;gap:12px;padding:' + (MOBILE() ? '24px 20px 28px' : '32px 24px 36px') + ';animation:lsIn 450ms both">'
+          + '<span style="' + OF_MONO + 'font-size:11px;letter-spacing:.1em;color:#24826B">' + esc(svT('DEMANDE ENVOYÉE')) + '</span>'
+          + '<span data-dv-titre tabindex="-1" style="' + OF_DISP + 'font-size:26px;line-height:1.2;color:#081412;outline:0">' + esc(svT('Merci, notre équipe revient vers vous sous 48 heures.')) + '</span>'
+          + '<span style="font-size:14px;line-height:1.55;' + OF_T2 + '">' + esc(svT('Un expert Covalt étudie votre portefeuille et vous contacte pour affiner la proposition.')) + '</span>'
+          + (cal ? '<span style="margin-top:12px;padding-top:20px;border-top:1px solid #DCE2DF;font-size:14px;font-weight:500;color:#081412">' + esc(svT('Vous pouvez aussi réserver un échange dès maintenant :')) + '</span><div data-dv-cal style="margin:0 -8px"></div>' : '')
+          + '<button type="button" data-dv-reset style="align-self:flex-start;background:none;border:0;padding:0;margin-top:8px;font:inherit;font-size:14px;font-weight:500;color:#18594A;text-decoration:underline;text-underline-offset:3px;cursor:pointer">' + esc(svT('Nouvelle demande')) + '</button></div>';
+        host.innerHTML = h;
+        var z = $('[data-dv-cal]', host);
+        if (z) {
+          var fr = document.createElement('iframe'), u = suivi(cal);
+          u += (u.indexOf('?') < 0 ? '?' : '&') + 'email=' + encodeURIComponent(ans.email.trim()) + '&firstname=' + encodeURIComponent(ans.firstname.trim()) + '&lastname=' + encodeURIComponent(ans.lastname.trim()) + '&company=' + encodeURIComponent(ans.company.trim());
+          fr.title = svT('Choisir un créneau avec un expert Covalt'); css(fr, { width: '100%', height: '680px', border: '0', display: 'block' }); fr.src = u; z.appendChild(fr); hauteur(fr);
+        }
+        var t = $('[data-dv-titre]', host); if (t && focus) t.focus();
+        return;
+      }
+      var ok = !manque(q), dernier = step >= f.length - 1;
+      h += '<form novalidate data-dv-form style="display:flex;flex-direction:column;gap:20px;padding:' + pad + ';margin:0">'
+        + '<div style="display:flex;flex-direction:column;gap:6px"><span style="' + OF_MONO + 'font-size:11px;letter-spacing:.08em;' + OF_T3 + '">' + esc(svT('ÉTAPE')) + ' ' + (step + 1) + ' / ' + f.length + '</span>'
+        + '<span data-dv-titre tabindex="-1" role="heading" aria-level="3" style="' + OF_DISP + 'font-size:' + (MOBILE() ? '20px' : '24px') + ';line-height:1.2;letter-spacing:-.01em;color:#081412;text-wrap:balance;outline:0">' + esc(svT(q.title)) + '</span>'
+        + '<span style="font-size:13px;' + OF_T2 + '">' + esc(svT(q.hint)) + '</span></div>';
+      if (!q.contact) {
+        h += '<div role="' + (q.multi ? 'group' : 'radiogroup') + '" aria-label="' + esc(svT(q.title)) + '" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px">' + q.opts.map(function (o, i) {
+          var on = q.multi ? (ans[q.id] || []).indexOf(o) >= 0 : ans[q.id] === o;
+          return '<button type="button" data-dv-opt="' + i + '" role="' + (q.multi ? 'checkbox' : 'radio') + '" aria-checked="' + on + '" style="display:flex;align-items:center;gap:10px;text-align:left;min-height:48px;padding:12px 14px;border-radius:4px;cursor:pointer;font:inherit;font-size:14px;line-height:1.35;background:' + (on ? '#E6F6EE' : '#fff') + ';border:1px solid ' + (on ? '#24826B' : '#DCE2DF') + ';color:#081412;transition:background 200ms,border-color 200ms">'
+            + '<span style="flex:none;width:14px;height:14px;border-radius:' + (q.multi ? '3px' : '50%') + ';border:1.5px solid ' + (on ? '#24826B' : '#B8C2BD') + ';background:' + (on ? '#24826B' : 'transparent') + '"></span>' + esc(svT(o)) + '</button>';
+        }).join('') + '</div>';
+      } else {
+        h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">' + SV_CHAMPS.map(function (c) {
+          var v = (ans[c[0]] || '').trim(), ko = montrer && (c[0] === 'email' ? !mail(v) : !v);
+          return '<label style="display:flex;flex-direction:column;gap:6px;margin:0;font-weight:400;font-size:12px;' + OF_T2 + (c[0] === 'email' ? 'grid-column:1/-1' : '') + '">' + esc(svT(c[1]))
+            + '<input name="' + c[0] + '" type="' + c[4] + '" autocomplete="' + c[3] + '" required aria-invalid="' + ko + '" placeholder="' + esc(svT(c[2])) + '" value="' + esc(ans[c[0]] || '') + '" style="height:44px;padding:0 12px;border:1px solid ' + (ko ? '#B3261E' : '#DCE2DF') + ';border-radius:4px;margin:0;font:inherit;font-weight:400;font-size:16px;color:#081412;background:#fff;width:100%;box-sizing:border-box">'
+            + (ko ? '<span style="color:#B3261E">' + esc(svT(c[0] === 'email' ? 'Indiquez une adresse e-mail valide.' : 'Ce champ est requis.')) + '</span>' : '') + '</label>';
+        }).join('')
+          + '<label aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">Site web<input name="site_web" type="text" tabindex="-1" autocomplete="off" value=""></label>'
+          + '<label style="grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;margin:0;font-weight:400;font-size:13px;line-height:1.5;' + OF_T2 + ';cursor:pointer"><input name="consent" type="checkbox"' + (ans.consent ? ' checked' : '') + ' required style="flex:none;width:16px;height:16px;margin:2px 0 0;accent-color:#24826B">'
+          + '<span>' + esc(svT(SV_CONSENT)) + ' <a href="/legal-and-gdpr-information" target="_blank" rel="noopener" style="color:#18594A;text-decoration:underline;text-underline-offset:3px">' + esc(svT('Politique de confidentialité')) + '</a>'
+          + (montrer && !ans.consent ? '<span style="display:block;color:#B3261E">' + esc(svT('Votre accord est nécessaire pour envoyer la demande.')) + '</span>' : '') + '</span></label></div>';
+      }
+      if (erreurEnvoi) h += '<p role="alert" style="margin:0;font-size:13px;line-height:1.5;color:#B3261E">' + esc(svT('L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez.')) + '</p>';
+      h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px">'
+        + '<button type="button" data-dv-retour style="background:none;border:0;padding:0;font:inherit;font-size:14px;' + OF_T2 + ';cursor:pointer;visibility:' + (step > 0 ? 'visible' : 'hidden') + '">' + esc(svT('← Retour')) + '</button>'
+        + '<button type="submit" data-dv-suite aria-disabled="' + !ok + '"' + (envoiEnCours ? ' disabled aria-busy="true"' : '') + ' style="display:inline-flex;align-items:center;height:44px;padding:0 20px;border:0;border-radius:4px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;background:' + (ok ? '#24826B' : '#A9B5B0') + ';color:#fff;transition:background 200ms">'
+        + esc(svT(envoiEnCours ? 'Envoi en cours…' : erreurEnvoi ? 'Réessayer' : dernier ? 'Envoyer la demande' : 'Continuer')) + '</button></div></form>';
+      host.innerHTML = h;
+      if (focus) { var cible = focus === 'titre' ? $('[data-dv-titre]', host) : $(focus, host); if (cible) cible.focus({ preventScroll: lieu !== 'popup' && focus === 'titre' }); }
+    }
+    function majSuite() {
+      var b = $('[data-dv-suite]', host), ok = !manque(flow()[step]);
+      if (b) { b.style.background = ok ? '#24826B' : '#A9B5B0'; b.setAttribute('aria-disabled', String(!ok)); }
+    }
+    function envoyer() {
+      var hp = $('input[name="site_web"]', host);
+      if (hp && hp.value) { etat = 'ok'; rendu('titre'); return; }
+      var champs = [];
+      flow().forEach(function (q) { if (q.prop) champs.push({ objectTypeId: '0-1', name: q.prop, value: q.multi ? (ans[q.id] || []).join(';') : ans[q.id] }); });
+      SV_CHAMPS.forEach(function (c) { champs.push({ objectTypeId: '0-1', name: c[0], value: ans[c[0]].trim() }); });
+      var ctx = { pageUri: location.href, pageName: document.title }, hutk = cookie('hubspotutk');
+      if (hutk) ctx.hutk = hutk;
+      envoiEnCours = true; erreurEnvoi = false; rendu();
+      (guid ? fetch(HS_API + guid, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: champs, context: ctx, legalConsentOptions: { consent: { consentToProcess: true, text: SV_CONSENT } } }) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); }) : Promise.reject(new Error('formGuid')))
+        .then(function () { envoiEnCours = false; etat = 'ok'; svEvt('servicing_devis_envoi', { emplacement: lieu, besoin: (ans.besoin || []).join(' | ') }); rendu('titre'); })
+        .catch(function () { envoiEnCours = false; erreurEnvoi = true; rendu('[data-dv-suite]'); });
+    }
+    host.addEventListener('click', function (e) {
+      var o = e.target.closest('[data-dv-opt]'), q = flow()[step];
+      if (o && q) {
+        ouvert();
+        var v = q.opts[+o.getAttribute('data-dv-opt')];
+        if (q.multi) { var l = (ans[q.id] || []).slice(), k = l.indexOf(v); if (k >= 0) l.splice(k, 1); else l.push(v); ans[q.id] = l; } else ans[q.id] = v;
+        rendu('[data-dv-opt="' + o.getAttribute('data-dv-opt') + '"]'); return;
+      }
+      if (e.target.closest('[data-dv-retour]')) { step = Math.max(0, step - 1); montrer = false; erreurEnvoi = false; rendu('titre'); return; }
+      if (e.target.closest('[data-dv-reset]')) { step = 0; ans = {}; etat = 'form'; montrer = false; erreurEnvoi = false; rendu('titre'); }
+    });
+    host.addEventListener('input', function (e) {
+      var i = e.target; if (!i.name || i.name === 'site_web') return;
+      ouvert(); ans[i.name] = i.type === 'checkbox' ? i.checked : i.value; majSuite();
+    });
+    host.addEventListener('change', function (e) { if (e.target.name === 'consent') { ans.consent = e.target.checked; if (montrer) rendu('input[name="consent"]'); else majSuite(); } });
+    host.addEventListener('submit', function (e) {
+      e.preventDefault(); if (envoiEnCours) return;
+      var f = flow(), q = f[step];
+      if (manque(q)) { if (q.contact) { montrer = true; rendu('[aria-invalid="true"]'); if (!$('[aria-invalid="true"]', host)) { var c = $('input[name="consent"]', host); if (c) c.focus(); } } return; }
+      if (step >= f.length - 1) { envoyer(); return; }
+      svEvt('servicing_devis_etape', { emplacement: lieu, etape: q.id, numero: step + 1 });
+      step++; montrer = false; rendu('titre');
+    });
+    rendu();
+    return { ouvert: ouvert, focus: function () { var t = $('[data-dv-titre]', host); if (t) t.focus(); } };
+  }
+  function svDevis() {
+    $$('[data-cv-sv-devis]').forEach(function (host) {
+      if (host.hasAttribute('data-cv-pret')) return; host.setAttribute('data-cv-pret', '');
+      svCss();
+      var guid = (host.getAttribute('data-cv-form') || '').trim(), cal = host.getAttribute('data-cv-cal') || '';
+      svQuestionnaire(host, guid, cal, 'section');
+      // Popup : même questionnaire, ancré en bas de l'écran sur mobile.
+      var pop = null, q = null, retour = null;
+      function fermer() { if (!pop || pop.style.display === 'none') return; pop.style.display = 'none'; document.documentElement.classList.remove('cv-noscroll'); if (retour && retour.focus) retour.focus(); }
+      function ouvrir(src) {
+        retour = src || document.activeElement;
+        if (!pop) {
+          pop = document.createElement('div'); pop.className = 'cv-sv-dvp';
+          pop.innerHTML = '<div role="dialog" aria-modal="true" aria-label="' + esc(svT('Demande de devis Loan Servicing')) + '" class="cv-sv-dvp-box">'
+            + '<div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid #DCE2DF">'
+            + '<span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="' + OF_MONO + 'font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6B6B4F">' + esc(svT('Demande de devis')) + '</span><span style="' + OF_DISP + 'font-size:20px;line-height:1.15;letter-spacing:-.01em;color:#081412">' + esc(svT('Décrivez votre besoin en une minute.')) + '</span></span>'
+            + '<button type="button" data-dv-x aria-label="' + esc(svT('Fermer')) + '" class="cv-sv-dvp-x"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>'
+            + '<div data-dv-corps style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;position:relative"></div></div>';
+          document.body.appendChild(pop);
+          q = svQuestionnaire($('[data-dv-corps]', pop), guid, cal, 'popup');
+          pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('[data-dv-x]')) fermer(); });
+          // Le focus reste dans la fenêtre tant qu'elle est ouverte.
+          pop.addEventListener('keydown', function (e) {
+            if (e.key !== 'Tab') return;
+            var fs = $$('button,input,a[href],iframe,[tabindex="0"]', pop).filter(function (x) { return x.offsetParent !== null && !x.disabled && x.tabIndex >= 0; });
+            if (!fs.length) return;
+            if (e.shiftKey && document.activeElement === fs[0]) { e.preventDefault(); fs[fs.length - 1].focus(); }
+            else if (!e.shiftKey && document.activeElement === fs[fs.length - 1]) { e.preventDefault(); fs[0].focus(); }
+          });
+        }
+        pop.style.display = 'grid'; document.documentElement.classList.add('cv-noscroll');
+        var b = $('.cv-sv-dvp-box', pop); if (!REDUCE) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
+        q.ouvert(); setTimeout(function () { var x = $('[data-dv-x]', pop); if (x) x.focus(); }, 30);
+      }
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
+      // Les liens #devis ouvrent le popup (cible neutre pour que le défilement d'ancre natif ne se déclenche pas).
+      $$('a[href="#devis"],a[href$="#devis"]').forEach(function (a) {
+        var h = a.getAttribute('href'); if (h !== '#devis' && a.pathname !== location.pathname) return;
+        a.setAttribute('data-cv-devis', ''); a.setAttribute('href', '#demande-de-devis'); a.setAttribute('aria-haspopup', 'dialog');
+      });
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-cv-devis]'); if (!a) return;
+        e.preventDefault(); e.stopPropagation(); ouvrir(a);
+      }, true);
+    });
+  }
+  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
