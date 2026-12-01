@@ -2604,11 +2604,18 @@
       // Ancres de la page. Avec le sous-menu (ordinateur, tablette) : RMO arrive surtitre juste sous le sous-menu (tout le bloc tient à l'écran),
       // GEX garde 72 px d'air au-dessus de la section. Sans sous-menu (mobile) : la section arrive sous le header.
       var MARGES = { rmo: -94, gex: 72 }, MARGES_M = { rmo: -54 };
-      function aller(el, doux) {
+      // La page bouge pendant le défilement (accordéon RMO, images) : la position est recalée une fois arrivé, sauf si le visiteur reprend la main.
+      var recale = [];
+      function stop() { recale.forEach(clearTimeout); recale = []; }
+      addEventListener('wheel', stop, { passive: true }); addEventListener('touchstart', stop, { passive: true }); addEventListener('keydown', stop);
+      function aller(el, doux, fin) {
+        if (!fin) { stop(); if (doux) recale = [setTimeout(function () { aller(el, false, true); }, 900), setTimeout(function () { aller(el, false, true); }, 1500)]; }
         var visible = nav.offsetHeight > 0, hd = $('.cv-hd');
         var haut = visible ? (parseFloat(getComputedStyle(nav).top) || 0) + nav.offsetHeight : (hd ? hd.offsetHeight : 0);
         var marge = visible ? ((MOBILE() ? MARGES_M : MARGES)[el.id] || 0) : 0;
-        scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - haut - marge), behavior: doux && !REDUCE ? 'smooth' : 'auto' });
+        var y = Math.max(0, el.getBoundingClientRect().top + scrollY - haut - marge);
+        if (fin && Math.abs(y - scrollY) < 3) return;
+        scrollTo({ top: y, behavior: doux && !REDUCE ? 'smooth' : 'auto' });
       }
       function cible(h) { var id = (h || '').replace(/^#/, ''), el = id && id !== 'devis' && document.getElementById(id); return el && /^cv-sv-sec/.test(el.className) ? el : null; }
       // Le défilement d'ancre natif de Webflow ignore le sous-menu collant : ces liens reçoivent une cible neutre et sont gérés ici.
