@@ -2466,7 +2466,7 @@
           var on = i === open, q = $('[data-cv-lfq-q]', it), r = $('[data-cv-lfq-r]', it);
           it.classList.toggle('cv-lfq-on', on);
           if (q) q.setAttribute('aria-expanded', on ? 'true' : 'false');
-          if (r) r.setAttribute('aria-hidden', on ? 'false' : 'true');
+          if (r) { r.setAttribute('aria-hidden', on ? 'false' : 'true'); $$('a,button', r).forEach(function (l) { if (on) l.removeAttribute('tabindex'); else l.setAttribute('tabindex', '-1'); }); }
         });
       }
       its.forEach(function (it, i) {
@@ -3300,6 +3300,11 @@
       if (FX_EN[t]) e.textContent = FX_EN[t];
     });
   }
-  function init() { enFixe(); siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); cnSecu(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* Page Loan Connect : les liens vers la plateforme s'ouvrent dans un nouvel onglet. */
+  function cnLiens() {
+    if (!$('.cv-lc-in')) return;
+    $$('a[href*="connect.covalt.eu"]').forEach(function (a) { if (a.closest('.cv-hd,.cv-ft')) return; a.target = '_blank'; a.rel = 'noopener'; });
+  }
+  function init() { enFixe(); cnLiens(); siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); cnSecu(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
