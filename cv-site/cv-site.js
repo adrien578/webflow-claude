@@ -3122,7 +3122,7 @@
           + '<div style="display:flex;flex-direction:column;gap:22px;padding:22px 20px;flex:1">'
           + '<div style="display:flex;flex-direction:column;gap:12px"><span style="' + mono + '">' + esc(cnT('TICKET CIBLE')) + '</span><div style="position:relative;height:6px;background:#F5F7F5;margin:4px 7px"><div data-tkf style="position:absolute;top:0;bottom:0;left:12%;width:0;background:#007AA3"></div>'
           + '<span style="position:absolute;top:-5px;left:12%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid #007AA3;box-sizing:border-box"></span><span data-tkr style="position:absolute;top:-5px;left:12%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid #007AA3;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,122,163,.35)"></span></div>'
-          + '<div style="display:flex;justify-content:space-between;' + OF_MONO + 'font-size:12px;' + OF_T2 + '"><span>500 k€</span><span data-tkm style="color:#005A78"></span></div></div>'
+          + '<div style="display:flex;justify-content:space-between;' + OF_MONO + 'font-size:12px;' + OF_T2 + '"><span>' + (enCours() ? '€500k' : '500 k€') + '</span><span data-tkm style="color:#005A78"></span></div></div>'
           + '<div style="display:flex;flex-direction:column;gap:12px"><span style="' + mono + '">' + esc(cnT('SECTEURS')) + '</span><div style="display:flex;flex-wrap:wrap;gap:8px">' + CN_SECT.map(function (l) { return puce('sc', l, 30, 12); }).join('') + '</div></div>'
           + '<div style="display:flex;flex-direction:column;gap:12px"><span style="' + mono + '">' + esc(cnT('ZONE GÉOGRAPHIQUE')) + '</span><div style="display:flex;flex-wrap:wrap;gap:8px">' + CN_ZONES.map(function (z) { return puce('zn', z[0], 30, 12); }).join('') + '</div></div>'
           + '<div data-b1 style="margin-top:auto;height:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;border:1px solid #007AA3;transition:background 300ms,color 300ms"></div></div>';
@@ -3141,7 +3141,7 @@
       // Version réduite sous le texte de l'étape (mobile)
       function mini(i) {
         var b = '<div style="margin:14px 0 2px;background:#F5F7F5;border:1px solid #DCE2DF;border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">';
-        if (i === 0) b += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="' + mono + '">' + esc(cnT('TICKET CIBLE')) + '</span><span style="' + OF_MONO + 'font-size:12px;color:#005A78">500 k€ – <span data-tkm></span></span></div>'
+        if (i === 0) b += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="' + mono + '">' + esc(cnT('TICKET CIBLE')) + '</span><span style="' + OF_MONO + 'font-size:12px;color:#005A78">' + (enCours() ? '€500k' : '500 k€') + ' – <span data-tkm></span></span></div>'
           + '<div style="position:relative;height:4px;background:#fff"><div data-tkf style="position:absolute;top:0;bottom:0;left:12%;width:0;background:#007AA3"></div></div>'
           + '<div style="display:flex;flex-wrap:wrap;gap:6px">' + CN_SECT.map(function (l) { return puce('sc', l, 26, 11); }).join('') + '</div>';
         else if (i === 1) b += '<div data-dl style="display:flex;flex-direction:column;gap:10px"></div>';
@@ -3166,7 +3166,7 @@
         if (i === 0) {
           var p = 1 - Math.pow(1 - clamp((st - 300) / 1300, 0, 1), 3), f = $('[data-tkf]', root), r = $('[data-tkr]', root), m = $('[data-tkm]', root), b = $('[data-b1]', root), ok = st >= 3900;
           if (f) f.style.width = (p * 54).toFixed(1) + '%'; if (r) r.style.left = (12 + p * 54).toFixed(1) + '%';
-          if (m) txt(m, (1 + p * 4).toLocaleString(enCours() ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 1 }) + (enCours() ? ' €M' : ' M€'));
+          if (m) { var tk = (1 + p * 4).toLocaleString(enCours() ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 1 }); txt(m, enCours() ? '€' + tk + 'M' : tk + ' M€'); }
           $$('[data-sc]', root).forEach(function (c, k) { chip(c, CN_SECT_ON[k] !== undefined && st >= CN_SECT_ON[k]); });
           $$('[data-zn]', root).forEach(function (c, k) { chip(c, st >= CN_ZONES[k][1]); });
           if (b) { txt(b, cnT(ok ? '✓ Profil actif' : 'Enregistrer mon profil')); css(b, { background: ok ? '#EEF6F9' : '#007AA3', color: ok ? '#005A78' : '#fff', borderColor: ok ? '#B8D8E6' : '#007AA3' }); }
