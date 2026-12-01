@@ -2951,10 +2951,12 @@
     if (cnStyle) return; cnStyle = true;
     ofCss();
     var s = document.createElement('style');
-    s.textContent = '@keyframes cvLcLive{0%,100%{opacity:1}50%{opacity:.3}}'
+    s.textContent = '@keyframes cvLcLive{0%,100%{opacity:1}50%{opacity:.3}}@keyframes cvLcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}'
+      + '.cv-lc-fi{transition:background-color 200ms,border-color 200ms}.cv-lc-fi:hover{border-color:#B8D8E6;background-color:#EEF6F9}.cv-lc-fi-ch{margin-left:auto;display:none;color:#007AA3;transition:transform 300ms cubic-bezier(.2,0,0,1)}'
+      + '@media (max-width:767px){.cv-lc-fi-ch{display:flex}.cv-lc-fi-b{padding-top:10px}}.cv-lc-sin a:focus-visible,.cv-lc-et a:focus-visible,.cv-lc-fi-hd:focus-visible{outline:2px solid #007AA3;outline-offset:2px}'
       + '.cv-lc-btn{transition:background-color 200ms}.cv-lc-btn:hover{background-color:#005A78;color:#fff}.cv-lc-btn2{transition:border-color 200ms}.cv-lc-btn2:hover{border-color:#081412;color:#081412}'
       + '.cv-lc-in a:focus-visible,.cv-lc-ill button:focus-visible{outline:2px solid #007AA3;outline-offset:2px}'
-      + '@media (prefers-reduced-motion:reduce){.cv-lc-ill *{animation:none!important;transition:none!important}}';
+      + '@media (prefers-reduced-motion:reduce){.cv-lc-ill *,.cv-lc-et *,.cv-lc-fn *{animation:none!important;transition:none!important}}';
     document.head.appendChild(s);
   }
   var CN_CHIPS = ['Immobilier', '1 – 5 M€', '24 – 48 mois', 'In fine'];
@@ -3021,6 +3023,218 @@
       });
     });
   }
-  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* [data-cv-lc-funnel] : entonnoir du constat (4 lignes, 20 carrés ; les étapes s'allument toutes les 420 ms une fois à l'écran, clic = revenir à une étape). */
+  var CN_LEG = [[20, '#C9D3CF'], [13, '#A9C4CE'], [7, '#5FA3BD'], [3, '#007AA3']];
+  function cnFunnel() {
+    $$('[data-cv-lc-funnel]').forEach(function (root) {
+      if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
+      cnCss();
+      var rows = $$('[data-fn]', root), cs = REDUCE ? 3 : 0, vu = false, end = $('[data-end]', root);
+      rows.forEach(function (r, i) {
+        var sq = $('[data-sq]', r), h = '';
+        for (var k = 0; k < 20; k++) h += '<span style="aspect-ratio:1;border-radius:2px;transition:background 350ms,opacity 300ms,transform 350ms cubic-bezier(.2,0,0,1)"></span>';
+        if (sq) { sq.innerHTML = h; sq.setAttribute('aria-hidden', 'true'); }
+        css(r, { cursor: 'pointer', transition: 'background 500ms,box-shadow 500ms,padding 500ms,margin 500ms' });
+        var tx = $('[data-tx]', r); if (tx) tx.style.transition = 'opacity 400ms';
+        r.addEventListener('click', function () { cs = i; maj(); });
+      });
+      if (end) end.style.transition = 'opacity 500ms 200ms,transform 600ms 200ms cubic-bezier(.2,0,0,1)';
+      function maj() {
+        rows.forEach(function (r, i) {
+          var on = i <= cs, last = i === rows.length - 1, foc = last && on, n = CN_LEG[on ? i : Math.max(0, i - 1)][0];
+          css(r, { padding: foc ? '20px' : '16px 0', margin: foc ? '8px -20px 0' : '0', background: foc ? '#F4F9FB' : 'transparent', boxShadow: foc ? 'inset 0 0 0 1px #B8D8E6' : 'none', borderRadius: foc ? '4px' : '0' });
+          var tx = $('[data-tx]', r), t = $('.cv-lc-fn-t', r), nu = $('.cv-lc-fn-n', r);
+          if (tx) tx.style.opacity = on ? '1' : '.4';
+          if (t) t.style.color = foc ? '#005A78' : ''; if (nu) nu.style.color = foc ? '#007AA3' : '';
+          $$('[data-sq] span', r).forEach(function (q, k) { var vis = k < n; css(q, { background: on ? CN_LEG[i][1] : '#E6EAE8', opacity: vis ? '1' : '0', transform: 'scale(' + (vis ? 1 : .6) + ')', transitionDelay: (on ? k * 10 : 0) + 'ms' }); });
+        });
+        if (end) css(end, { opacity: cs >= 3 ? '1' : '0', transform: cs >= 3 ? 'none' : 'translateY(10px)' });
+      }
+      maj(); watch(root, 0.25, function (v) { vu = v; });
+      if (!REDUCE) setInterval(function () { if (vu && cs < 3) { cs++; maj(); } }, 420);
+    });
+  }
+  /* [data-cv-lc-fin] : cartes des types de financement, toutes ouvertes sur ordinateur, en accordéon sur mobile (la première ouverte). */
+  function cnFin() {
+    $$('[data-cv-lc-fin]').forEach(function (root) {
+      if (root.hasAttribute('data-cv-pret')) return; root.setAttribute('data-cv-pret', '');
+      cnCss();
+      var its = $$('[data-fi]', root), open = 0;
+      its.forEach(function (it, i) {
+        var hd = it.firstElementChild, bw = $('[data-bw]', it), ch = document.createElement('span');
+        ch.className = 'cv-lc-fi-ch'; ch.setAttribute('aria-hidden', 'true');
+        ch.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>';
+        hd.appendChild(ch); if (bw) bw.style.transition = 'grid-template-rows 300ms cubic-bezier(.2,0,0,1)';
+        function bascule() { if (!MOBILE()) return; open = open === i ? -1 : i; maj(); }
+        hd.addEventListener('click', bascule);
+        hd.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bascule(); } });
+      });
+      function maj() {
+        var m = MOBILE();
+        its.forEach(function (it, i) {
+          var o = !m || open === i, hd = it.firstElementChild, bw = $('[data-bw]', it), ch = $('.cv-lc-fi-ch', it);
+          if (bw) bw.style.gridTemplateRows = o ? '1fr' : '0fr';
+          if (ch) ch.style.transform = 'rotate(' + (o ? 180 : 0) + 'deg)';
+          hd.style.cursor = m ? 'pointer' : '';
+          if (m) { hd.setAttribute('role', 'button'); hd.setAttribute('tabindex', '0'); hd.setAttribute('aria-expanded', String(o)); }
+          else { hd.removeAttribute('role'); hd.removeAttribute('tabindex'); hd.removeAttribute('aria-expanded'); }
+        });
+      }
+      maj(); addEventListener('resize', maj);
+    });
+  }
+  /* [data-cv-lc-steps] : les 3 étapes du process. Sur ordinateur (fenêtre ≥ 900 × 640), la section est épinglée et l'étape suit le défilement ;
+     sinon les étapes défilent seules (6,5 s) et se choisissent au clic. À droite, l'écran animé de l'étape ; sur mobile, une version réduite sous le texte. */
+  var CN_SECT = ['Immobilier', 'Industrie', 'Services', 'Santé', 'Distribution', 'Technologies'], CN_SECT_ON = { 0: 1400, 2: 1800, 3: 2200 };
+  var CN_ZONES = [['France', 2700], ['Union européenne', 3100]];
+  var CN_SDEALS = [[300, '64%', '1,8 M€ · 36 mois · Immobilier'], [1500, '48%', '650 k€ · 24 mois · Croissance'], [2700, '56%', '3,2 M€ · 48 mois · Refinancement']];
+  var CN_DOCS = ['Business plan', 'Bilans financiers', 'Dossier de garanties', 'Security Package'];
+  function cnSteps() {
+    $$('[data-cv-lc-steps]').forEach(function (sec) {
+      if (sec.hasAttribute('data-cv-pret')) return; sec.setAttribute('data-cv-pret', '');
+      cnCss();
+      var pinEl = $('[data-pin]', sec), inEl = $('[data-in]', sec), list = $('[data-list]', sec), ill = $('[data-ill]', sec), cta = $('[data-cta]', sec), its = $$('[data-step]', sec);
+      if (!pinEl || !list || !ill || its.length < 3) return;
+      var st = REDUCE ? 5000 : 0, auto = 0, P = 0, vu = false, actif = -1, epingle = false, M = MOBILE(), dernier = -1;
+      var mono = OF_MONO + 'font-size:10px;letter-spacing:.1em;' + OF_T3, CHK = '<path d="M20 6 9 17l-5-5"></path>';
+      function ic(d, s, w) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.5) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+      function puce(n, l, h, f) { return '<span data-' + n + ' style="display:inline-flex;align-items:center;height:' + h + 'px;padding:0 ' + (h > 28 ? 11 : 9) + 'px;border-radius:4px;font-size:' + f + 'px;border:1px solid #DCE2DF;transition:background 300ms,border-color 300ms,color 300ms">' + esc(cnT(l)) + '</span>'; }
+      function chip(el, on) { if (el) css(el, { background: on ? '#EEF6F9' : '#fff', borderColor: on ? '#B8D8E6' : '#DCE2DF', color: on ? '#005A78' : 'rgba(8,20,18,.62)' }); }
+      function relais(f, g) { return '<div style="display:grid;grid-template-columns:auto minmax(10px,1fr) auto minmax(10px,1fr) auto;align-items:center;gap:' + g + 'px;font-size:' + f + 'px"><span style="font-weight:500">' + esc(cnT('Vous')) + '</span>'
+        + '<span style="height:2px;background:#DCE2DF;position:relative;overflow:hidden"><span data-l1 style="position:absolute;inset:0;background:#007AA3;transform-origin:left;transform:scaleX(0);transition:transform 350ms"></span></span>'
+        + '<span style="padding:3px 8px;border-radius:4px;background:#fff;border:1px solid #B8D8E6;color:#005A78;white-space:nowrap">' + esc(cnT('Équipe Loan Connect')) + '</span>'
+        + '<span style="height:2px;background:#DCE2DF;position:relative;overflow:hidden"><span data-l2 style="position:absolute;inset:0;background:#007AA3;transform-origin:left;transform:scaleX(0);transition:transform 350ms"></span></span>'
+        + '<span style="font-weight:500">' + esc(cnT('Emprunteur')) + '</span></div>'; }
+      var REL = 'Votre interlocuteur Loan Connect revient vers vous pour organiser l’échange.';
+      // Écrans de droite (ordinateur et tablette)
+      function ecran(i) {
+        var tete = 'display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid #DCE2DF';
+        if (i === 0) return '<div style="' + tete + '"><span style="' + OF_DISP + 'font-size:18px">' + esc(cnT('Votre profil investisseur')) + '</span><span style="' + mono + '">' + esc(cnT('ÉTAPE 1/3')) + '</span></div>'
+          + '<div style="display:flex;flex-direction:column;gap:22px;padding:22px 20px;flex:1">'
+          + '<div style="display:flex;flex-direction:column;gap:12px"><span style="' + mono + '">' + esc(cnT('TICKET CIBLE')) + '</span><div style="position:relative;height:6px;background:#F5F7F5;margin:4px 7px"><div data-tkf style="position:absolute;top:0;bottom:0;left:12%;width:0;background:#007AA3"></div>'
+          + '<span style="position:absolute;top:-5px;left:12%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid #007AA3;box-sizing:border-box"></span><span data-tkr style="position:absolute;top:-5px;left:12%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid #007AA3;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,122,163,.35)"></span></div>'
+          + '<div style="display:flex;justify-content:space-between;' + OF_MONO + 'font-size:12px;' + OF_T2 + '"><span>500 k€</span><span data-tkm style="color:#005A78"></span></div></div>'
+          + '<div style="display:flex;flex-direction:column;gap:12px"><span style="' + mono + '">' + esc(cnT('SECTEURS')) + '</span><div style="display:flex;flex-wrap:wrap;gap:8px">' + CN_SECT.map(function (l) { return puce('sc', l, 30, 12); }).join('') + '</div></div>'
+          + '<div style="display:flex;flex-direction:column;gap:12px"><span style="' + mono + '">' + esc(cnT('ZONE GÉOGRAPHIQUE')) + '</span><div style="display:flex;flex-wrap:wrap;gap:8px">' + CN_ZONES.map(function (z) { return puce('zn', z[0], 30, 12); }).join('') + '</div></div>'
+          + '<div data-b1 style="margin-top:auto;height:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;border:1px solid #007AA3;transition:background 300ms,color 300ms"></div></div>';
+        if (i === 1) return '<div style="' + tete + '"><span style="' + OF_DISP + 'font-size:18px">' + esc(cnT('Dossiers pour votre profil')) + '</span><span style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:4px;background:#EEF6F9;border:1px solid #B8D8E6;font-size:11px;color:#005A78"><span style="width:6px;height:6px;border-radius:50%;background:#007AA3;animation:cvLcLive 1.6s infinite"></span><span data-ct></span></span></div>'
+          + '<div data-dl style="display:flex;flex-direction:column;padding:6px 0"></div>'
+          + '<div style="margin-top:auto;display:flex;gap:16px;padding:14px 20px;font-size:11px;' + OF_T3 + 'border-top:1px solid #DCE2DF"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:#007AA3"></span>' + esc(cnT('Mémorandum · Prévisionnel · Juridique')) + '</span></div>';
+        return '<div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #DCE2DF"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:14px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(cnT('Promotion résidentielle · Lyon')) + '</span>'
+          + '<span style="flex:none;font-size:11px;color:#005A78;display:inline-flex;align-items:center;gap:5px"><span style="display:flex;color:#007AA3">' + ic(CHK, 12) + '</span>' + esc(cnT('Dossier vérifié')) + '</span></div>'
+          + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px 12px">' + CN_DEALS[0].f.map(function (f) { return '<div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:11px;' + OF_T3 + '">' + esc(cnT(f[0])) + '</span><span style="' + OF_DISP + 'font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(cnT(f[1])) + '</span></div>'; }).join('') + '</div>'
+          + '<span data-b3 style="align-self:flex-start;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:4px;font-size:13px;font-weight:500;border:1px solid #007AA3;transition:background 250ms,color 250ms,transform 150ms"></span></div>'
+          + '<div style="padding:14px 20px;display:flex;flex-direction:column;border-bottom:1px solid #DCE2DF"><span style="' + mono + 'padding-bottom:6px">' + esc(cnT('ACCÈS AU DOSSIER COMPLET')) + '</span>'
+          + CN_DOCS.map(function (n) { return '<div data-doc style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #DCE2DF;transition:color 250ms"><span style="font-size:13px">' + esc(cnT(n)) + '</span><span data-di style="display:grid;place-items:center;width:20px;height:20px;transition:color 250ms"></span></div>'; }).join('') + '</div>'
+          + '<div data-relbg style="padding:14px 20px 18px;display:flex;flex-direction:column;gap:12px;flex:1;transition:background 300ms"><span style="' + mono + '">' + esc(cnT('MISE EN RELATION')) + '</span>' + relais(12, 8)
+          + '<div data-rel style="display:flex;align-items:center;gap:10px;transition:opacity 300ms,transform 350ms"><span style="width:28px;height:28px;flex:none;border-radius:50%;background:#EEF6F9;border:1px solid #B8D8E6;display:grid;place-items:center;color:#005A78">' + ic('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>', 15) + '</span><span style="font-size:12px;line-height:1.4;' + OF_T2 + '">' + esc(cnT(REL)) + '</span></div></div>';
+      }
+      // Version réduite sous le texte de l'étape (mobile)
+      function mini(i) {
+        var b = '<div style="margin:14px 0 2px;background:#F5F7F5;border:1px solid #DCE2DF;border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">';
+        if (i === 0) b += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="' + mono + '">' + esc(cnT('TICKET CIBLE')) + '</span><span style="' + OF_MONO + 'font-size:12px;color:#005A78">500 k€ – <span data-tkm></span></span></div>'
+          + '<div style="position:relative;height:4px;background:#fff"><div data-tkf style="position:absolute;top:0;bottom:0;left:12%;width:0;background:#007AA3"></div></div>'
+          + '<div style="display:flex;flex-wrap:wrap;gap:6px">' + CN_SECT.map(function (l) { return puce('sc', l, 26, 11); }).join('') + '</div>';
+        else if (i === 1) b += '<div data-dl style="display:flex;flex-direction:column;gap:10px"></div>';
+        else b += '<span data-b3 style="align-self:flex-start;display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:4px;font-size:12px;font-weight:500;border:1px solid #007AA3;transition:background 250ms,color 250ms"></span>' + relais(11, 6)
+          + '<span data-rel style="font-size:12px;line-height:1.4;' + OF_T2 + 'transition:opacity 300ms">' + esc(cnT(REL)) + '</span>';
+        return b + '</div>';
+      }
+      function dossier(d, petit) {
+        var e = document.createElement('div'), docs = [0, 1, 2].map(function () { return '<span data-dc style="width:' + (petit ? 14 : 18) + 'px;height:' + (petit ? 14 : 18) + 'px;border-radius:2px;display:grid;place-items:center;background:#DCE2DF;color:#fff;transition:background 300ms"><span style="display:flex;opacity:0;transition:opacity 300ms">' + ic(CHK, petit ? 9 : 10, 3) + '</span></span>'; }).join('');
+        e.setAttribute('data-at', d[0]);
+        if (petit) { e.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;background:#fff;border:1px solid #DCE2DF;border-radius:4px;animation:cvLcIn 500ms cubic-bezier(.2,0,0,1) both';
+          e.innerHTML = '<span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="' + OF_MONO + 'font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(cnT(d[2])) + '</span><span data-sec style="font-size:11px;color:#005A78;opacity:0;transition:opacity 400ms">' + esc(cnT('Garanties recommandées')) + '</span></span><span style="display:flex;gap:3px;flex:none">' + docs + '</span>'; }
+        else { e.style.cssText = 'display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center;padding:16px 20px;border-bottom:1px solid #DCE2DF;animation:cvLcIn 500ms cubic-bezier(.2,0,0,1) both';
+          e.innerHTML = '<div style="width:36px;height:36px;background:#F5F7F5;border:1px solid #DCE2DF;display:grid;place-items:center;color:#007AA3">' + ic('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path>', 18) + '</div>'
+            + '<div style="display:flex;flex-direction:column;gap:7px;min-width:0"><span style="display:block;width:' + d[1] + ';height:8px;background:#DCE2DF;border-radius:2px"></span><span style="' + OF_MONO + 'font-size:12px;' + OF_T2 + '">' + esc(cnT(d[2])) + '</span></div>'
+            + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><span style="display:flex;gap:4px">' + docs + '</span><span data-sec style="font-size:11px;color:#005A78;opacity:0;transition:opacity 400ms;white-space:nowrap">' + esc(cnT('Garanties recommandées')) + '</span></div>'; }
+        return e;
+      }
+      // Mise à jour d'un écran (grand ou réduit) selon le temps écoulé dans l'étape
+      function anim(root, i, petit) {
+        if (!root) return;
+        if (i === 0) {
+          var p = 1 - Math.pow(1 - clamp((st - 300) / 1300, 0, 1), 3), f = $('[data-tkf]', root), r = $('[data-tkr]', root), m = $('[data-tkm]', root), b = $('[data-b1]', root), ok = st >= 3900;
+          if (f) f.style.width = (p * 54).toFixed(1) + '%'; if (r) r.style.left = (12 + p * 54).toFixed(1) + '%';
+          if (m) txt(m, (1 + p * 4).toLocaleString(enCours() ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 1 }) + (enCours() ? ' €M' : ' M€'));
+          $$('[data-sc]', root).forEach(function (c, k) { chip(c, CN_SECT_ON[k] !== undefined && st >= CN_SECT_ON[k]); });
+          $$('[data-zn]', root).forEach(function (c, k) { chip(c, st >= CN_ZONES[k][1]); });
+          if (b) { txt(b, cnT(ok ? '✓ Profil actif' : 'Enregistrer mon profil')); css(b, { background: ok ? '#EEF6F9' : '#007AA3', color: ok ? '#005A78' : '#fff', borderColor: ok ? '#B8D8E6' : '#007AA3' }); }
+        } else if (i === 1) {
+          var dl = $('[data-dl]', root), n = 0; if (!dl) return;
+          CN_SDEALS.slice(0, petit ? 2 : 3).forEach(function (d) {
+            if (st < d[0]) return; n++;
+            var e = $('[data-at="' + d[0] + '"]', dl); if (!e) { e = dossier(d, petit); dl.appendChild(e); }
+            $$('[data-dc]', e).forEach(function (c, k) { var on = st >= d[0] + 400 + k * 200; c.style.background = on ? '#007AA3' : '#DCE2DF'; c.firstElementChild.style.opacity = on ? '1' : '0'; });
+            var s = $('[data-sec]', e); if (s) s.style.opacity = st >= d[0] + 1100 ? '1' : '0';
+          });
+          var ct = $('[data-ct]', root); if (ct) txt(ct, n + ' ' + cnT(n > 1 ? 'nouveaux' : 'nouveau'));
+        } else {
+          var b3 = $('[data-b3]', root), env = st >= 650, l1 = $('[data-l1]', root), l2 = $('[data-l2]', root), rel = $('[data-rel]', root), bg = $('[data-relbg]', root);
+          if (b3) { txt(b3, cnT(env ? '✓ Intérêt signalé' : 'Signaler mon intérêt')); css(b3, { background: env ? '#EEF6F9' : '#007AA3', color: env ? '#005A78' : '#fff', borderColor: env ? '#B8D8E6' : '#007AA3', transform: st >= 500 && st < 650 ? 'scale(.94)' : 'none' }); }
+          $$('[data-doc]', root).forEach(function (d, k) { var on = st >= 900 + k * 220, di = $('[data-di]', d); d.style.color = on ? '#081412' : 'rgba(8,20,18,.4)'; if (di && di.getAttribute('data-on') !== String(on)) { di.setAttribute('data-on', String(on)); di.style.color = on ? '#007AA3' : '#B5BDB8'; di.innerHTML = ic(on ? CHK : '<rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>', 15); } });
+          if (l1) l1.style.transform = 'scaleX(' + (st >= 1900 ? 1 : 0) + ')'; if (l2) l2.style.transform = 'scaleX(' + (st >= 2250 ? 1 : 0) + ')';
+          if (rel) css(rel, { opacity: st >= 2600 ? '1' : '0', transform: st >= 2600 || petit ? 'none' : 'translateY(6px)' });
+          if (bg) bg.style.background = st >= 1900 ? '#F4F9FB' : '#fff';
+        }
+      }
+      // Mise en place
+      var trk = document.createElement('div'); trk.style.cssText = 'position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:#DCE2DF';
+      trk.innerHTML = '<div style="width:100%;height:0;background:#007AA3;transition:height 150ms linear"></div>'; list.insertBefore(trk, list.firstChild);
+      its.forEach(function (it, i) {
+        var dot = document.createElement('span'); dot.setAttribute('data-dot', ''); dot.style.cssText = 'position:absolute;left:-28px;top:18px;width:14px;height:14px;border-radius:50%;box-sizing:border-box;border:2px solid #F5F7F5;transition:background 400ms';
+        it.insertBefore(dot, it.firstChild); css(it, { cursor: 'pointer', transition: 'opacity 400ms' });
+        var bw = $('[data-bw]', it); if (bw) bw.style.transition = 'grid-template-rows 450ms cubic-bezier(.2,0,0,1)';
+        var bi = bw && bw.firstElementChild, mn = document.createElement('div'); mn.setAttribute('data-mini', ''); if (bi) bi.appendChild(mn);
+        it.addEventListener('click', function () {
+          if (!epingle) { auto = i; st = 0; rendu(); return; }
+          scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 72 + (sec.offsetHeight - innerHeight + 72) * (i / 3 + 0.12), behavior: REDUCE ? 'auto' : 'smooth' });
+        });
+      });
+      ill.innerHTML = '<div style="position:absolute;inset:0;background:#007AA3"></div><div data-pan style="position:relative;background:#fff;box-shadow:0 1px 2px rgba(23,33,28,.06),0 16px 40px -8px rgba(23,33,28,.2);margin-right:-24px;min-height:380px;display:flex;flex-direction:column;font-family:Inter,sans-serif;color:#081412"></div>';
+      var pan = $('[data-pan]', ill);
+      function mode() {
+        M = MOBILE(); epingle = !M && !(innerWidth < 900 || innerHeight < 640);
+        sec.style.height = epingle ? '300vh' : '';
+        css(pinEl, { position: epingle ? 'sticky' : '', top: epingle ? '72px' : '', height: epingle ? 'calc(100vh - 72px)' : '', minHeight: epingle ? '600px' : '' });
+        if (inEl) inEl.style.padding = epingle ? '40px 32px' : '';
+        css(ill, { display: M ? 'none' : '', padding: M ? '' : '40px 0 40px 40px' });
+        actif = -1; rendu();
+      }
+      function defile() {
+        if (!epingle) return;
+        var r = sec.getBoundingClientRect();
+        P = clamp((72 - r.top) / Math.max(1, r.height - (innerHeight - 72)), 0, 1); rendu();
+      }
+      function rendu() {
+        var a = epingle ? (P < 0.34 ? 0 : P < 0.67 ? 1 : 2) : auto;
+        if (a !== actif || st < dernier) {
+          if (a !== actif && actif !== -1 && epingle) st = REDUCE ? 5000 : 0;
+          actif = a;
+          its.forEach(function (it, i) {
+            var on = i === a, bw = $('[data-bw]', it), dot = $('[data-dot]', it), mn = $('[data-mini]', it);
+            it.style.opacity = on ? '1' : '.45'; if (bw) bw.style.gridTemplateRows = on ? '1fr' : '0fr';
+            if (dot) css(dot, { background: i <= a ? '#007AA3' : '#fff', boxShadow: '0 0 0 1px ' + (i <= a ? '#007AA3' : '#DCE2DF') });
+            it.setAttribute('aria-current', on ? 'step' : 'false');
+            if (mn) mn.innerHTML = M && on ? mini(i) : '';
+          });
+          pan.innerHTML = '<div style="display:flex;flex-direction:column;flex:1;animation:cvLcIn 500ms cubic-bezier(.2,0,0,1) both">' + ecran(a) + '</div>';
+        }
+        dernier = st;
+        trk.firstChild.style.height = (epingle ? P * 100 : (auto + Math.min(st, 6500) / 6500) / 3 * 100).toFixed(1) + '%';
+        if (!M) anim(pan, a, false); else anim($('[data-mini]', its[a]), a, true);
+      }
+      mode(); defile();
+      addEventListener('resize', function () { mode(); defile(); }); addEventListener('scroll', defile, { passive: true });
+      watch(sec, 0.25, function (v) { vu = v; });
+      if (!REDUCE) clock(function () { return vu && !document.hidden; }, function () {
+        st += 100;
+        if (st >= 6500) { st = 0; if (!epingle) auto = (auto + 1) % 3; }
+        rendu();
+      });
+    });
+  }
+  function init() { siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
