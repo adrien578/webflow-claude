@@ -2518,7 +2518,7 @@
       + '.cv-sv-js .cv-sv-tab:not(.cv-sv-tab-on) .cv-sv-tab-b{display:none}.cv-sv-js .cv-sv-tab-on .cv-sv-tab-b{animation:lsIn 350ms both}'
       + '.cv-sv-tab-x{transition:transform 300ms cubic-bezier(.3,0,0,1),color 300ms,border-color 300ms}.cv-sv-tab-on .cv-sv-tab-x{color:#6B6B4F;border-color:#6B6B4F}'
       + '.cv-sv-steps-w{scrollbar-width:none}.cv-sv-steps-w::-webkit-scrollbar{display:none}'
-      + '@media (max-width:767px){.cv-sv-sk{display:none!important}}'
+      + '@media (max-width:767px){.cv-sv-sk{display:none!important}}@media (max-width:520px){.cv-sv-nav-d{display:none!important}}'
       + '@media (prefers-reduced-motion:reduce){.cv-sv-js .cv-sv-tab-on .cv-sv-tab-b{animation:none}}';
     document.head.appendChild(s);
   }
@@ -2598,6 +2598,19 @@
         ls.forEach(function (a) { var on = a.getAttribute('data-cv-sv-nav-a') === c; a.classList.toggle('cv-sv-nav-on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       }
       addEventListener('scroll', maj, { passive: true }); addEventListener('resize', maj); maj();
+      // Ancres de la page : la section arrive juste sous le header et le sous-menu (data-cv-ancre="48" : 48 px de marge en plus).
+      function aller(el, doux) {
+        var haut = (parseFloat(getComputedStyle(nav).top) || 0) + nav.offsetHeight, marge = +(el.getAttribute('data-cv-ancre') || 0);
+        scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - haut - marge), behavior: doux && !REDUCE ? 'smooth' : 'auto' });
+      }
+      function cible(h) { var id = (h || '').replace(/^#/, ''), el = id && id !== 'devis' && document.getElementById(id); return el && /^cv-sv-sec/.test(el.className) ? el : null; }
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || a.hasAttribute('data-meet')) return;
+        var el = cible(a.getAttribute('href')); if (!el) return;
+        e.preventDefault(); e.stopPropagation(); aller(el, true);
+        if (history.replaceState) history.replaceState(null, '', '#' + el.id);
+      }, true);
+      if (cible(location.hash)) setTimeout(function () { aller(cible(location.hash), false); }, 400);
     });
   }
 
@@ -2620,7 +2633,7 @@
       var n = tabs.length, cur = 0, p = 0, hold = false, vu = -1, mob = null, lignes = null;
       if (!n) return;
       root.classList.add('cv-sv-js');
-      var SK = 'display:block;border-radius:2px;background:#DCE2DF;', ROW = 'display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;background:#fff;border:1px solid #DCE2DF;border-radius:4px;';
+      var ROW = 'display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 16px;background:#fff;border:1px solid #DCE2DF;border-radius:4px;';
       function construire(m) {
         mob = m; vu = -1;
         var logo = box.getAttribute('data-cv-logo');
@@ -2629,7 +2642,6 @@
           + '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fff;border-bottom:1px solid #DCE2DF"><span style="display:flex;align-items:center;gap:10px;min-width:0">' + (logo ? '<img src="' + esc(logo) + '" alt="" style="height:14px;width:auto;display:block;flex:none"><span style="flex:none;width:1px;height:14px;background:#DCE2DF"></span>' : '') + '<span style="font-size:13px;' + OF_T2 + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + svT('Émission obligataire · Élan Finance 2025-A') + '</span></span><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.08em;color:#6B6B4F;white-space:nowrap">RMO</span></div>'
           + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #DCE2DF;background:#fff">' + [['ENCOURS', enCours() ? '€12.0M' : '12,0 M€'], ['PORTEURS', '412'], ['ÉCHÉANCE', '2029']].map(function (k) { return '<div style="padding:' + (m ? '12px' : '16px 20px') + ';display:flex;flex-direction:column;gap:4px;border-right:1px solid #DCE2DF;min-width:0"><span style="' + OF_MONO + 'font-size:10px;letter-spacing:.08em;' + OF_T3 + '">' + svT(k[0]) + '</span><span style="' + OF_DISP + 'font-size:' + (m ? 17 : 22) + 'px;letter-spacing:-.01em;white-space:nowrap">' + k[1] + '</span></div>'; }).join('') + '</div>'
           + '<div style="padding:20px;display:flex;flex-direction:column;gap:12px"><span data-rm-head style="' + OF_MONO + 'font-size:10px;letter-spacing:.1em;' + OF_T3 + '"></span><div style="display:flex;flex-direction:column;gap:6px"><div data-rm-rows style="display:flex;flex-direction:column;gap:6px"></div>'
-          + (m ? '' : '<div aria-hidden="true" style="' + ROW + 'opacity:.7"><span style="display:flex;flex-direction:column;gap:6px"><span style="' + SK + 'width:70%;height:10px"></span><span style="' + SK + 'width:45%;height:8px"></span></span><span style="' + SK + 'width:40px;height:8px"></span><span style="' + SK + 'width:56px;height:8px"></span></div>')
           + '</div></div></div>';
         lignes = $('[data-rm-rows]', box);
       }
