@@ -2277,6 +2277,19 @@
         boxes[0].parentNode.parentNode.appendChild(nav);
       }
       function mob() { return innerWidth < 768; }
+      var sw = modes[0] && modes[0].parentNode, swHome = sw && sw.parentNode, swNext = sw && sw.nextSibling, fond = '';
+      function fixe() {
+        if (!nav || !sw) return;
+        if (mob()) {
+          if (sw.parentNode !== nav) { nav.insertBefore(sw, nav.firstChild); sw.style.alignSelf = 'flex-start'; }
+          if (!fond) { for (var a = nav.parentNode; a && a !== document.documentElement; a = a.parentNode) { var cs = getComputedStyle(a); if (cs.overflowX === 'hidden' || cs.overflowY === 'hidden') a.style.overflow = 'clip'; if (!fond && cs.backgroundColor && !/rgba\(.*, 0\)|transparent/.test(cs.backgroundColor)) fond = cs.backgroundColor; } fond = fond || '#0B1513'; }
+          var hd = $('.cv-hd');
+          css(nav, { position: 'sticky', top: (hd ? Math.round(hd.getBoundingClientRect().bottom) : 60) + 'px', zIndex: '5', background: fond, padding: '12px 0 14px', boxShadow: '0 1px 0 rgba(255,255,255,.12)' });
+        } else {
+          if (sw.parentNode === nav && swHome) { swHome.insertBefore(sw, swNext); sw.style.alignSelf = ''; }
+          css(nav, { position: '', top: '', zIndex: '', background: '', padding: '', boxShadow: '' });
+        }
+      }
       function aller(i) { phase = (i + phs.length) % phs.length; tt = 0; rendu(); }
       function placer(i) {
         var b = boxes[i]; if (!b || !asset) return;
@@ -2287,6 +2300,7 @@
       function duree() { return mob() ? 4500 : 2600; }
       function rendu() {
         var isF = mode === 'fiducie', midOn = isF || phase === 1 || phase === 2;
+        fixe();
         root.classList.toggle('cv-tf-fid', isF);
         modes.forEach(function (b) { var on = b.getAttribute('data-cv-tf-mode') === mode; b.classList.toggle('cv-tf-m-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
         if (mid) mid.classList.toggle('cv-tf-mid-on', midOn);
@@ -3198,23 +3212,46 @@
         var bi = bw && bw.firstElementChild, mn = document.createElement('div'); mn.setAttribute('data-mini', ''); if (bi) bi.appendChild(mn);
         it.addEventListener('click', function () {
           if (!epingle) { auto = i; st = 0; rendu(); return; }
-          scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 72 + (sec.offsetHeight - innerHeight + 72) * (i / 3 + 0.12), behavior: REDUCE ? 'auto' : 'smooth' });
+          var rr = sec.getBoundingClientRect(); scrollTo({ top: rr.top + scrollY - T + course(rr) * (i / 3 + 0.12), behavior: REDUCE ? 'auto' : 'smooth' });
         });
       });
       ill.innerHTML = '<div style="position:absolute;inset:0;background:#007AA3"></div><div data-pan style="position:relative;background:#fff;box-shadow:0 1px 2px rgba(23,33,28,.06),0 16px 40px -8px rgba(23,33,28,.2);margin-right:-24px;min-height:380px;display:flex;flex-direction:column;font-family:Inter,sans-serif;color:#081412"></div>';
       var pan = $('[data-pan]', ill);
+      // Sur mobile aussi les étapes restent à l'écran pendant le défilement : le bloc garde sa hauteur naturelle et se cale sous l'en-tête
+      // (ou par le bas s'il est plus haut que l'écran, pour que les étapes et le bouton restent visibles).
+      var T = 72, largeur = -1;
+      function haut() { var hd = $('.cv-hd'); return hd ? Math.round(hd.getBoundingClientRect().bottom) : 60; }
+      function colle() {
+        if (!epingle || !M) return;
+        T = Math.min(haut(), innerHeight - pinEl.offsetHeight - 8); pinEl.style.top = T + 'px';
+      }
       function mode() {
-        M = MOBILE(); epingle = !M && !(innerWidth < 900 || innerHeight < 640);
+        var m = MOBILE();
+        if (m && M && epingle && innerWidth === largeur) return; // barre d'adresse du téléphone qui se replie : on ne recalcule pas
+        M = m; largeur = innerWidth;
+        epingle = M ? !REDUCE && innerHeight >= 600 : !(innerWidth < 900 || innerHeight < 640);
+        if (M && epingle) {
+          css(pinEl, { position: 'sticky', top: haut() + 'px', height: '', minHeight: '' });
+          if (inEl) inEl.style.padding = '28px 20px 24px';
+          sec.style.height = '';
+          css(ill, { display: 'none', padding: '' });
+          actif = -1; P = 0; rendu();
+          sec.style.height = Math.round(pinEl.offsetHeight + innerHeight * 1.5) + 'px';
+          colle(); return;
+        }
+        T = 72;
         sec.style.height = epingle ? '300vh' : '';
         css(pinEl, { position: epingle ? 'sticky' : '', top: epingle ? '72px' : '', height: epingle ? 'calc(100vh - 72px)' : '', minHeight: epingle ? '600px' : '' });
         if (inEl) inEl.style.padding = epingle ? '40px 32px' : '';
         css(ill, { display: M ? 'none' : '', padding: M ? '' : '40px 0 40px 40px' });
         actif = -1; rendu();
       }
+      function course(r) { return Math.max(1, r.height - (M ? pinEl.offsetHeight : innerHeight - 72)); }
       function defile() {
         if (!epingle) return;
+        colle();
         var r = sec.getBoundingClientRect();
-        P = clamp((72 - r.top) / Math.max(1, r.height - (innerHeight - 72)), 0, 1); rendu();
+        P = clamp((T - r.top) / course(r), 0, 1); rendu();
       }
       function rendu() {
         var a = epingle ? (P < 0.34 ? 0 : P < 0.67 ? 1 : 2) : auto;
@@ -3233,6 +3270,7 @@
         dernier = st;
         trk.firstChild.style.height = (epingle ? P * 100 : (auto + Math.min(st, 6500) / 6500) / 3 * 100).toFixed(1) + '%';
         if (!M) anim(pan, a, false); else anim($('[data-mini]', its[a]), a, true);
+        colle();
       }
       mode(); defile();
       addEventListener('resize', function () { mode(); defile(); }); addEventListener('scroll', defile, { passive: true });
