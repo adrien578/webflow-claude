@@ -1354,9 +1354,9 @@
     $$('[data-cv-lang]', root).forEach(function (g) {
       var en = enCours(), fr = $('[data-cv-lang-fr]', g), eng = $('[data-cv-lang-en]', g), pill = $('[data-cv-lang-pill]', g);
       // Tant que la page n'a pas de version anglaise publiée (pas de lien hreflang="en"), le sélecteur est masqué pour éviter un lien vers une 404.
-      if (!en && !$('link[rel="alternate"][hreflang="en"]')) { (g.closest('.cv-hd-mob-langue') || g).style.display = 'none'; return; }
+      if (!en && !$('link[rel="alternate"][hreflang^="en"]')) { (g.closest('.cv-hd-mob-langue') || g).style.display = 'none'; return; }
       function alt(l) {
-        var link = $('link[rel="alternate"][hreflang="' + l + '"]');
+        var link = $('link[rel="alternate"][hreflang="' + l + '"]') || $('link[rel="alternate"][hreflang^="' + l + '-"]');
         if (link) { try { var u = new URL(link.href); return u.pathname + location.search + location.hash; } catch (e) {} }
         return (l === 'en' ? avecEn(location.pathname) : sansEn(location.pathname)) + location.search + location.hash;
       }
