@@ -2280,8 +2280,8 @@
       function aller(i) { phase = (i + phs.length) % phs.length; tt = 0; rendu(); }
       function placer(i) {
         var b = boxes[i]; if (!b || !asset) return;
-        if (!mob()) css(asset, { left: (b.offsetLeft + (b.offsetWidth - asset.offsetWidth) / 2) + 'px', top: (b.offsetTop + 96) + 'px' });
-        else css(asset, { left: (b.offsetLeft + 16) + 'px', top: (b.offsetTop + 58) + 'px' });
+        if (!mob()) { boxes.forEach(function (x) { x.style.minHeight = ''; }); css(asset, { left: (b.offsetLeft + (b.offsetWidth - asset.offsetWidth) / 2) + 'px', top: (b.offsetTop + 96) + 'px' }); }
+        else { boxes.forEach(function (x) { x.style.minHeight = (66 + asset.offsetHeight + 18) + 'px'; }); css(asset, { left: (b.offsetLeft + 16) + 'px', top: (b.offsetTop + 66) + 'px' }); }
       }
       function barres() { if (nav) $$('[data-tfn-f]', nav).forEach(function (f, i) { f.style.width = (i < phase ? 100 : i === phase ? Math.min(100, tt / duree() * 100) : 0) + '%'; }); }
       function duree() { return mob() ? 4500 : 2600; }
@@ -3051,7 +3051,7 @@
       function maj() {
         rows.forEach(function (r, i) {
           var on = i <= cs, last = i === rows.length - 1, foc = last && on, n = CN_LEG[on ? i : Math.max(0, i - 1)][0];
-          css(r, { padding: foc ? '20px' : '16px 0', margin: foc ? '8px -20px 0' : '0', background: foc ? '#F4F9FB' : 'transparent', boxShadow: foc ? 'inset 0 0 0 1px #B8D8E6' : 'none', borderRadius: foc ? '4px' : '0' });
+          var mg = MOBILE() ? 12 : 20; css(r, { padding: foc ? mg + 'px' : '16px 0', margin: foc ? '8px -' + mg + 'px 0' : '0', background: foc ? '#F4F9FB' : 'transparent', boxShadow: foc ? 'inset 0 0 0 1px #B8D8E6' : 'none', borderRadius: foc ? '4px' : '0' });
           var tx = $('[data-tx]', r), t = $('.cv-lc-fn-t', r), nu = $('.cv-lc-fn-n', r);
           if (tx) tx.style.opacity = on ? '1' : '.4';
           if (t) t.style.color = foc ? '#005A78' : ''; if (nu) nu.style.color = foc ? '#007AA3' : '';
