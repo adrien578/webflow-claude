@@ -2294,6 +2294,12 @@
         }
       }
       function aller(i) { phase = (i + phs.length) % phs.length; tt = 0; rendu(); }
+      // Mobile : après une action de l'utilisateur, l'écran se recale pour montrer le sélecteur, l'étape et les trois blocs.
+      function cadrer() {
+        if (!mob() || !nav || !boxes[0]) return;
+        var y = Math.round(boxes[0].getBoundingClientRect().top + pageYOffset - (parseFloat(nav.style.top) || 60) - nav.offsetHeight - 3);
+        if (Math.abs(y - pageYOffset) > 2) scrollTo({ top: y, behavior: REDUCE ? 'auto' : 'smooth' });
+      }
       function placer(i) {
         var b = boxes[i]; if (!b || !asset) return;
         if (!mob()) { boxes.forEach(function (x) { x.style.minHeight = ''; }); css(asset, { left: (b.offsetLeft + (b.offsetWidth - asset.offsetWidth) / 2) + 'px', top: (b.offsetTop + 96) + 'px' }); }
@@ -2333,7 +2339,7 @@
       modes.forEach(function (b) {
         if (b.tagName === 'A') b.setAttribute('href', '#');
         b.setAttribute('role', 'button');
-        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mode = b.getAttribute('data-cv-tf-mode'); aller(0); });
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); mode = b.getAttribute('data-cv-tf-mode'); aller(0); cadrer(); });
       });
       phs.forEach(function (p, i) {
         if (p.tagName === 'A') p.setAttribute('href', '#');
@@ -2341,12 +2347,12 @@
         p.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); pause = true; aller(i); });
       });
       if (nav) {
-        $$('[data-tfn-b]', nav).forEach(function (b, i) { b.addEventListener('click', function () { aller(i); }); });
-        $('[data-tfn-prev]', nav).addEventListener('click', function () { aller(phase - 1); });
-        $('[data-tfn-next]', nav).addEventListener('click', function () { aller(phase + 1); });
+        $$('[data-tfn-b]', nav).forEach(function (b, i) { b.addEventListener('click', function () { aller(i); cadrer(); }); });
+        $('[data-tfn-prev]', nav).addEventListener('click', function () { aller(phase - 1); cadrer(); });
+        $('[data-tfn-next]', nav).addEventListener('click', function () { aller(phase + 1); cadrer(); });
         var z = $('[data-tfn-z]', nav), x0 = 0;
         z.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-        z.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) aller(phase + (dx < 0 ? 1 : -1)); }, { passive: true });
+        z.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { aller(phase + (dx < 0 ? 1 : -1)); cadrer(); } }, { passive: true });
       }
       root.addEventListener('mouseenter', function () { pause = true; });
       root.addEventListener('mouseleave', function () { pause = false; });
