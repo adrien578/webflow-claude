@@ -1464,13 +1464,14 @@
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[data-meet], a[href="#contact"], [data-cv-rdv-ouvrir]');
       if (a && !pop.contains(a)) {
-        e.preventDefault();
+        // Capture + arrêt de la propagation : sinon le défilement doux de Webflow emmène aussi la page vers la section #contact.
+        e.preventDefault(); e.stopPropagation();
         var hd = $('[data-cv-hd].cv-hd-mob-on'); if (hd) { hd.classList.remove('cv-hd-mob-on'); var b = $('[data-cv-hd-burger]', hd); b && b.setAttribute('aria-expanded', 'false'); }
         ouvrir(a); return;
       }
       if (e.target.closest && e.target.closest('[data-cv-rdvp-fermer]')) { e.preventDefault(); fermer(); return; }
       if (pop.classList.contains('cv-rdvp-on') && !box.contains(e.target)) fermer();
-    });
+    }, true);
     document.addEventListener('keydown', function (e) {
       if (!pop.classList.contains('cv-rdvp-on')) return;
       if (e.key === 'Escape') { fermer(); return; }
