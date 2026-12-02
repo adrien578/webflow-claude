@@ -2278,6 +2278,7 @@
         boxes[0].parentNode.parentNode.appendChild(nav);
       }
       function mob() { return innerWidth < 768; }
+      var sonde = null;
       var midT = mid && $('.cv-pt-tfbt', mid), midT0 = midT ? midT.textContent : '';
       var sw = modes[0] && modes[0].parentNode, swHome = sw && sw.parentNode, swNext = sw && sw.nextSibling, fond = '';
       function fixe() {
@@ -2296,7 +2297,15 @@
       function placer(i) {
         var b = boxes[i]; if (!b || !asset) return;
         if (!mob()) { boxes.forEach(function (x) { x.style.minHeight = ''; }); css(asset, { left: (b.offsetLeft + (b.offsetWidth - asset.offsetWidth) / 2) + 'px', top: (b.offsetTop + 96) + 'px' }); }
-        else { var hb = function (k) { return 38 + (k === 1 && mode === 'fiducie' ? 18 : 0); }; boxes.forEach(function (x, k) { x.style.minHeight = (hb(k) + asset.offsetHeight + 10) + 'px'; }); css(asset, { left: (b.offsetLeft + 14) + 'px', top: (b.offsetTop + hb(i)) + 'px' }); }
+        else {
+          // Mobile : du sélecteur au bas du dernier bloc, l'ensemble occupe un écran (hauteur « petite » de l'écran, stable quand les barres du navigateur bougent).
+          var hb = function (k) { return 38 + (k === 1 && mode === 'fiducie' ? 18 : 0); }, ah = asset.offsetHeight, isF = mode === 'fiducie';
+          if (!sonde) { sonde = document.createElement('div'); sonde.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.appendChild(sonde); }
+          var libre = (sonde.offsetHeight || innerHeight) - (parseFloat(nav && nav.style.top) || 60) - (nav ? nav.offsetHeight : 0) - 3 - 12 - 12 - (isF ? 18 : 0);
+          var hc = Math.max(38 + ah + 10, Math.min(160, Math.floor(libre / 3)));
+          boxes.forEach(function (x, k) { x.style.minHeight = (hc + hb(k) - 38) + 'px'; });
+          css(asset, { left: (b.offsetLeft + 14) + 'px', top: (b.offsetTop + hb(i) + Math.round((hc - 38 - ah - 10) / 2)) + 'px' });
+        }
       }
       function barres() { if (nav) $$('[data-tfn-f]', nav).forEach(function (f, i) { f.style.width = (i < phase ? 100 : i === phase ? Math.min(100, tt / duree() * 100) : 0) + '%'; }); }
       function duree() { return mob() ? 4500 : 2600; }
