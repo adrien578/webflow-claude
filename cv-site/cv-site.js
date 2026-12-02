@@ -3343,6 +3343,13 @@
     if (!$('.cv-lc-in')) return;
     $$('a[href*="connect.covalt.eu"]').forEach(function (a) { if (a.closest('.cv-hd,.cv-ft')) return; a.target = '_blank'; a.rel = 'noopener'; });
   }
-  function init() { enFixe(); cnLiens(); siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); cnSecu(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  /* Petits logos (menu, haut de page) : Safari sur iPhone ne charge pas toujours les images en chargement différé
+     dont la largeur est automatique ou qui sont dans le menu replié ; on les charge tout de suite. */
+  function logosDirects() {
+    $$('img[loading="lazy"]').forEach(function (i) {
+      if (i.matches('.cv-hd-offre-img,.cv-hd-mob-img,.cv-lc-logo,.cv-sv-logo,.cv-pt-logo,.cv-lc-fn-lg,.cv-of-tab-logo')) i.loading = 'eager';
+    });
+  }
+  function init() { enFixe(); cnLiens(); logosDirects(); siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); cnSecu(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
