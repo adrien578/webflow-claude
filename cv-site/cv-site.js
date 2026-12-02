@@ -3355,6 +3355,12 @@
       var t = (e.textContent || '').replace(/’/g, '\'').replace(/\s+/g, ' ').trim();
       if (FX_EN[t]) e.textContent = FX_EN[t];
     });
+    // Boutons des offres de la home : la version anglaise garde d'anciennes cibles que Webflow ne laisse pas corriger par l'API.
+    var CIBLES = { '/loan-connect/preteur': '/loan-connect', '/covalt-rmo': '/loan-servicing' };
+    $$('a.cv-of-cta[href^="/"]').forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (CIBLES[h] || !/^\/en(\/|$)/.test(h)) a.setAttribute('href', avecEn(CIBLES[h] || h));
+    });
   }
   /* Page Loan Connect : les liens vers la plateforme s'ouvrent dans un nouvel onglet. */
   function cnLiens() {
