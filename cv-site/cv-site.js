@@ -2464,7 +2464,7 @@
     });
   }
 
-  var CMP = [{ m: 2400000, d: '24 mois', a: 'Immeuble', n: 24, f: 11000, g: 6000 }, { m: 850000, d: '18 mois', a: 'Parts de société', n: 18, f: 9000, g: 4500 }];
+  var CMP = [{ m: 2400000, d: '24 mois', a: 'Immeuble', n: 24, f: 15000, g: 4000 }, { m: 850000, d: '18 mois', a: 'Parts de société', n: 18, f: 10000, g: 3000 }];
   function coutCompare() {
     $$('[data-cv-cmp]').forEach(function (box) {
       if (box.hasAttribute('data-cv-pret')) return; box.setAttribute('data-cv-pret', '');
