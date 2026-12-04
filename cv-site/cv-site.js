@@ -2,7 +2,8 @@
  * Chaque bloc s'active via data-cv-anim : reveal, marquee, faq, rdv, comparateur, process, depot-projet.
  * Témoignages : chaque section .cv-tq (CV Témoignages) est initialisée seule.
  * Guides pratiques : guide (modèle /guide/…), guide-logos, guides (page liste : filtres, recherche).
- * Blog : article (modèle /blog/…), blog (page liste : filtres, recherche, charger plus) ; dates en français sur [data-cv-date].
+ * Blog : article (modèle /blog/…), blog (page liste : filtres, recherche, charger plus) ; dates en français sur [data-cv-date] ;
+ *   lead-magnet (encart « guide à recevoir » placé dans le texte de l'article, formulaire HubSpot en popup).
  * Site (refonte) : header [data-cv-hd] (menus, mobile, langue FR / EN), footer [data-cv-ft], popup rendez-vous [data-cv-rdvp].
  * Sans JS ou avec prefers-reduced-motion, la page garde l'état final statique livré par Webflow.
  */
@@ -586,6 +587,38 @@
   // (« If typologie contains any of … then show Statut fiduciaire »). Valeurs de la liste « typologie ».
   var FIDU_TYPES = ['Avocat', 'Groupe bancaire', 'Banque indépendante', 'Fonds de dette', 'Fonds Private Equity', 'Family office'];
   function cookie(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
+  /* Pièces communes aux formulaires HubSpot du site (modules guide et lead-magnet). */
+  var HS_ECHEC = 'L\'envoi n\'a pas abouti. Vérifiez votre connexion et réessayez.';
+  // Message d'erreur d'un champ obligatoire (t = 'email' : format vérifié), '' si la valeur est correcte.
+  function hsMessage(t, v) {
+    if (!v) return 'Champ obligatoire.';
+    if (t === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Adresse e-mail invalide.';
+    return '';
+  }
+  // Champs du formulaire au format de l'API Forms v3 (champs vides et boutons radio non cochés ignorés).
+  function hsChamps(form) {
+    var champs = [];
+    $$('input,select', form).forEach(function (i) {
+      if (!i.name || (i.type === 'radio' && !i.checked) || i.value.trim() === '') return;
+      champs.push({ objectTypeId: '0-1', name: i.name, value: i.value.trim() });
+    });
+    return champs;
+  }
+  // Envoi au formulaire HubSpot id, avec l'URL, le titre de la page et le cookie hubspotutk ; promesse rejetée si l'envoi échoue.
+  function hsEnvoi(id, champs) {
+    var ctx = { pageUri: location.href, pageName: document.title }, hutk = cookie('hubspotutk');
+    if (hutk) ctx.hutk = hutk;
+    return fetch(HS_API + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: champs, context: ctx }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); });
+  }
+  // Boutons radio de la question « Êtes-vous fiduciaire ? ».
+  function fiduRadios() {
+    return FIDU.map(function (o) {
+      return '<label><input type="radio" name="statut_fiduciaire" value="' + o[0] + '"><span>' + o[1] + '</span></label>';
+    }).join('');
+  }
+  // La question n'est posée que pour les structures de FIDU_TYPES (sans liste « typologie » : toujours posée).
+  function fiduPosee(typo) { return !typo || FIDU_TYPES.indexOf(typo.value) >= 0; }
   var hdPret = false;
   function headerOffset() {
     var nav = navEl(), root = document.documentElement;
@@ -613,14 +646,12 @@
     if ((root.getAttribute('data-cv-fidu') || '').trim().toLowerCase() === 'oui') {
       var fs = document.createElement('fieldset');
       fs.className = 'cv-gd-champ cv-gd-radios';  // facultative, comme dans HubSpot
-      fs.innerHTML = '<legend>Êtes-vous fiduciaire ?</legend>' + FIDU.map(function (o) {
-        return '<label><input type="radio" name="statut_fiduciaire" value="' + o[0] + '"><span>' + o[1] + '</span></label>';
-      }).join('') + '<span class="cv-gd-erreur" aria-live="polite"></span>';
+      fs.innerHTML = '<legend>Êtes-vous fiduciaire ?</legend>' + fiduRadios() + '<span class="cv-gd-erreur" aria-live="polite"></span>';
       envoi.parentNode.insertBefore(fs, envoi);
       // Question affichée seulement pour les structures de FIDU_TYPES (facultative, comme dans HubSpot).
       var typo = $('select[name="typologie"]', form);
       var majFidu = function () {
-        var on = !typo || FIDU_TYPES.indexOf(typo.value) >= 0;
+        var on = fiduPosee(typo);
         fs.style.display = on ? '' : 'none';
         if (!on) { $$('input', fs).forEach(function (i) { i.checked = false; }); erreur(fs, ''); }
       };
@@ -637,9 +668,7 @@
     function valide(ch) {
       var t = ch.getAttribute('data-requis'), i = $('input,select', ch), v = i && i.value.trim();
       if (t === 'radio') return $('input:checked', ch) ? '' : 'Choisissez une réponse.';
-      if (!v) return 'Champ obligatoire.';
-      if (t === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Adresse e-mail invalide.';
-      return '';
+      return hsMessage(t, v);
     }
     $$('[data-requis]', form).forEach(function (ch) {
       ch.addEventListener('change', function () { if (ch.classList.contains('cv-gd-invalide')) erreur(ch, valide(ch)); });
@@ -653,22 +682,14 @@
         var m = valide(ch); erreur(ch, m); if (m && !premier) premier = ch;
       });
       if (premier) { var f = $('input,select', premier); if (f) f.focus(); return; }
-      var champs = [];
-      $$('input,select', form).forEach(function (i) {
-        if (!i.name || (i.type === 'radio' && !i.checked) || i.value.trim() === '') return;
-        champs.push({ objectTypeId: '0-1', name: i.name, value: i.value.trim() });
-      });
-      var ctx = { pageUri: location.href, pageName: document.title }, hutk = cookie('hubspotutk');
-      if (hutk) ctx.hutk = hutk;
       envoi.disabled = true; envoi.setAttribute('aria-busy', 'true'); txt(err, '');
-      fetch(HS_API + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: champs, context: ctx }) })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); })
+      hsEnvoi(id, hsChamps(form))
         .then(function () {
           form.hidden = true; ok.hidden = false;
           if (!REDUCE) ok.style.animation = 'cvGdBump 500ms cubic-bezier(.3,0,0,1) both';
           var t = $('.cv-gd-succes-titre', ok); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
         })
-        .catch(function () { txt(err, 'L\'envoi n\'a pas abouti. Vérifiez votre connexion et réessayez.'); })
+        .catch(function () { txt(err, HS_ECHEC); })
         .then(function () { envoi.disabled = false; envoi.removeAttribute('aria-busy'); });
     });
     var autre = $('.cv-gd-autre', ok);
@@ -721,6 +742,281 @@
       { '@type': 'ListItem', position: 2, name: 'Guides pratiques', item: o + '/guides-pratiques' },
       { '@type': 'ListItem', position: 3, name: h.textContent.trim(), item: o + location.pathname }] });
     document.head.appendChild(s);
+  }
+
+  /* lead-magnet (modèle /blog/{slug}) : encart « guide à recevoir » dans le texte de l'article, formulaire HubSpot en popup.
+     Le modèle Webflow ne contient qu'un bloc de données masqué .cv-lm-src[data-cv-anim="lead-magnet"] (absent si l'interrupteur CMS
+     est coupé) ; ses enfants [data-lm="…"] donnent libelle, titre, accroche, description, arg1, arg2, form (GUID du formulaire HubSpot),
+     slug, fidu (Oui / Non), position, pdf (href) et visuel (src). Sans slug ou sans form : rien. Deux blocs de données : seul le premier compte.
+     Le script construit l'encart (div / span / a uniquement : aucune balise que les styles du texte riche viendraient déformer,
+     aucun intertitre pour le sommaire), injecte son CSS une fois, puis le place une seule fois dans .cv-ar-texte .w-richtext :
+     1. repère manuel : paragraphe dont le texte est exactement [encart] (remplacé), ou élément [data-cv-lm-slot] (son bloc de premier niveau est remplacé) ;
+     2. position CMS : « Avant le 2e intertitre » (un seul h2 : avant le dernier tiers des blocs), « Après l'introduction » (avant le 1er h2),
+        « Milieu de l'article » (après le bloc de premier niveau le plus proche de la moitié du texte : ni liste ni tableau coupés), « Fin de l'article » ;
+     3. repli : « Avant le 2e intertitre ». Sans h2 : à la fin du texte riche ; sans texte riche : à la place du bloc de données.
+     Popup (ajoutée à document.body) : ouverte par le bouton de l'encart et par tout lien de l'article vers /guide/{slug} (clic simple seulement :
+     Ctrl / Cmd / Maj / clic molette gardent le lien vers la page du guide). Prénom, Nom, Email professionnel, Type de structure, question
+     fiduciaire si fidu = Oui et structure de FIDU_TYPES, last_source masqué ; envoi commun avec le module guide (hsEnvoi) ; succès sur place,
+     bouton « Télécharger dès maintenant » si pdf, événement dataLayer lead_magnet_submit. Échap, croix, voile ; focus piégé puis rendu au déclencheur.
+     Ancien encart codé en dur dans le texte d'un article (.w-embed contenant .cv-lm[data-cv-lm], avec son propre <style> et son propre <script>) :
+     s'il est présent, il garde la main et ce module ne fait rien (pas de second encart, pas de second branchement des liens). */
+  // Liste « typologie » de HubSpot : [valeur interne, libellé], la même que sur les pages guides.
+  var TYPOLOGIES = [['Groupe bancaire', 'Groupe bancaire'], ['Banque indépendante', 'Banque indépendante'], ['Fonds de dette', 'Fonds de dette'],
+    ['Family office', 'Family office'], ['Fonds Private Equity', 'Fonds Private Equity'], ['Crowdlender', 'Crowdlender'], ['Avocat', 'Avocats'],
+    ['Marchand de biens', 'Marchand de biens'], ['Foncière', 'Foncière'], ['Conseil en financement', 'Conseil en financement'], ['Notaires', 'Notaire'],
+    ['Club Deal', 'Club Deal'], ['Asset Manager', 'Asset Manager'], ['Assureur', 'Assureur'], ['Arrangeur', 'Arrangeur'], ['Autre', 'Autre']];
+  var lmStyle = false;
+  function lmCss() {
+    if (lmStyle) return; lmStyle = true;
+    var s = document.createElement('style'), G = '"Gerstner Programm","Gerstner Programm FSL",Tahoma,sans-serif', M = '"JetBrains Mono",Menlo,monospace';
+    s.textContent = '.cv-lm-src{display:none!important}'
+      + '.cv-lm,.cv-lm-modal{--lm-ink:#081412;--lm-green:#24826B;--lm-bone:#F5F7F5;--lm-polar:#DCE2DF;--lm-t2:rgba(8,20,18,.62);--lm-t3:rgba(8,20,18,.40)}'
+      // Encart : tailles et interlignes fixés partout, pour ne rien hériter du texte riche (18 px / 1,72).
+      + '.cv-lm{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:28px;align-items:center;margin:32px 0;padding:28px 28px 28px 30px;background:var(--lm-bone);border:1px solid var(--lm-polar);border-left:3px solid var(--lm-green);font-family:Inter,sans-serif;font-size:15px;line-height:1.55;font-weight:400;letter-spacing:0;text-align:left;-webkit-hyphens:manual;hyphens:manual;color:var(--lm-ink)}'
+      + '.cv-lm,.cv-lm *,.cv-lm-modal,.cv-lm-modal *{box-sizing:border-box}'
+      + '.cv-lm-modal [hidden]{display:none!important}'
+      + '.cv-lm .cv-lm-eyebrow{display:block;margin:0 0 10px;font-family:' + M + ';font-size:11px;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--lm-green)}'
+      + '.cv-lm .cv-lm-titre{display:block;margin:0 0 10px;font-family:' + G + ';font-weight:400;font-size:22px;line-height:1.2;letter-spacing:-.01em;color:var(--lm-ink)}'
+      + '.cv-lm .cv-lm-texte{display:block;margin:0 0 18px;font-size:15px;line-height:1.55;color:var(--lm-t2)}'
+      + '.cv-lm-btn,.cv-lm .cv-lm-btn{display:inline-flex;align-items:center;gap:10px;height:46px;margin:0;padding:0 20px;border:0;border-radius:4px;background:var(--lm-green);color:#fff!important;font:500 15px/1 Inter,sans-serif;letter-spacing:0;text-decoration:none!important;cursor:pointer;transition:background-color .2s}'
+      + '.cv-lm-btn:hover,.cv-lm .cv-lm-btn:hover{background:#1E6E5A;color:#fff!important;text-decoration:none!important}'
+      + '.cv-lm-btn:focus-visible,.cv-lm-fermer:focus-visible{outline:2px solid var(--lm-green);outline-offset:2px}'
+      + '.cv-lm-btn svg{flex:none}'
+      + '.cv-lm-doc{position:relative;background:#fff;border:1px solid var(--lm-polar);box-shadow:0 12px 28px -18px rgba(8,20,18,.35);padding:16px 16px 0;overflow:hidden;transform:rotate(1.5deg)}'
+      + '.cv-lm-doc-tete{display:flex;white-space:nowrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--lm-ink);font-family:' + M + ';font-size:9.5px;line-height:1.5;letter-spacing:.06em;text-transform:uppercase;color:var(--lm-green)}'
+      + '.cv-lm-ligne{display:grid;grid-template-columns:12px 1fr;gap:9px;padding:8px 0;border-bottom:1px solid var(--lm-polar);font-size:11.5px;line-height:1.4;color:var(--lm-ink)}'
+      + '.cv-lm-ligne.fin{border-bottom:0}'
+      + '.cv-lm-case{display:block;width:12px;height:12px;margin-top:2px;border:1.2px solid var(--lm-green);background:#fff;position:relative}'
+      + '.cv-lm-case.on::after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--lm-green);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}'
+      + '.cv-lm-barres{display:grid;gap:5px;padding-top:2px}'
+      + '.cv-lm-barres span{display:block;height:7px;background:var(--lm-polar)}'
+      + '.cv-lm-flou{position:relative}'
+      + '.cv-lm-flou::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,#fff 92%)}'
+      + '@media (max-width:767px){.cv-lm{grid-template-columns:minmax(0,1fr);padding:22px 20px}.cv-lm-doc{max-width:300px;transform:none}.cv-lm-btn,.cv-lm .cv-lm-btn{width:100%;justify-content:center}}'
+      // Popup : au-dessus du header du site (9999).
+      + '.cv-lm-modal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:24px;font-family:Inter,sans-serif;font-size:15px;line-height:1.5;text-align:left;color:#081412}'
+      + '.cv-lm-modal.on{display:flex}'
+      + '.cv-lm-voile{position:absolute;inset:0;background:rgba(8,20,18,.62)}'
+      + '.cv-lm-panneau{position:relative;width:min(560px,100%);max-height:calc(100dvh - 48px);overflow:auto;background:#fff;border-radius:4px;box-shadow:0 32px 64px -24px rgba(8,20,18,.45)}'
+      + '.cv-lm-modal.on .cv-lm-panneau{animation:cvLmIn .45s cubic-bezier(.3,0,0,1) both}'
+      + '@keyframes cvLmIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}'
+      + '.cv-lm-entete{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:18px;align-items:center;padding:20px 12px 20px 24px;background:#F5F7F5;border-bottom:1px solid #DCE2DF}'
+      + '.cv-lm-entete.sans-visuel{grid-template-columns:minmax(0,1fr) 44px}'
+      + '.cv-lm-entete img{display:block;width:96px;max-width:none;height:auto;box-shadow:0 8px 18px -10px rgba(8,20,18,.4)}'
+      + '.cv-lm-m-titre{margin:0 0 4px;font-family:' + G + ';font-weight:400;font-size:21px;line-height:1.2;color:#081412}'
+      + '.cv-lm-m-sous{margin:0;font-size:13.5px;line-height:1.5;color:rgba(8,20,18,.62)}'
+      + '.cv-lm-fermer{align-self:start;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:4px;background:transparent;color:#081412;cursor:pointer}'
+      + '.cv-lm-fermer:hover{background:#fff}'
+      + '.cv-lm-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0;padding:22px 24px 24px}'
+      + '.cv-lm-champ{display:grid;gap:4px;grid-column:span 2;min-width:0;margin:0;font-weight:400}'
+      + '.cv-lm-champ.demi{grid-column:span 1}'
+      + '.cv-lm-champ input,.cv-lm-champ select{width:100%;min-width:0;height:46px;margin:0;padding:0 14px;border:1px solid #DCE2DF;border-radius:4px;background:#fff;font:15px Inter,sans-serif;color:#081412;appearance:none;-webkit-appearance:none}'
+      + '.cv-lm-champ select{background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' fill=\'none\' stroke=\'%23081412\' stroke-width=\'1.5\' viewBox=\'0 0 24 24\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:40px}'
+      + '.cv-lm-champ select:invalid{color:rgba(8,20,18,.45)}'
+      + '.cv-lm-champ input:focus,.cv-lm-champ select:focus{outline:none;border-color:#24826B;box-shadow:0 0 0 3px rgba(36,130,107,.15)}'
+      + '.cv-lm-invalide input,.cv-lm-invalide select{border-color:#C0392B}'
+      + '.cv-lm-err{min-height:0;font-size:12.5px;line-height:1.4;color:#C0392B}'
+      + '.cv-lm-radios{border:0;min-width:0;margin:0;padding:0;grid-column:span 2;display:grid;gap:8px;font-size:14px}'
+      + '.cv-lm-radios legend{padding:0;margin:0 0 6px;font-size:14px;line-height:1.4;font-weight:500;color:#081412}'
+      + '.cv-lm-radios label{display:flex;gap:10px;align-items:flex-start;margin:0;font-weight:400;cursor:pointer;line-height:1.4}'
+      + '.cv-lm-radios input{flex:none;margin:3px 0 0;accent-color:#24826B}'
+      + '.cv-lm-envoyer{grid-column:span 2;height:50px;justify-content:center;margin-top:4px}'
+      + '.cv-lm-envoyer[disabled]{opacity:.6;cursor:progress}'
+      + '.cv-lm-rgpd{grid-column:span 2;margin:0;font-size:12px;line-height:1.5;color:rgba(8,20,18,.55)}'
+      + '.cv-lm-erreur-envoi{grid-column:span 2;margin:0;font-size:13px;line-height:1.5;color:#C0392B}'
+      + '.cv-lm-erreur-envoi:empty{display:none}'
+      + '.cv-lm-ok{padding:28px 24px}'
+      + '.cv-lm-ok-titre{margin:0 0 8px;font-family:' + G + ';font-weight:400;font-size:21px;line-height:1.2;color:#081412;outline:none}'
+      + '.cv-lm-ok-texte{margin:0;font-size:14.5px;line-height:1.55;color:rgba(8,20,18,.62)}'
+      + '.cv-lm-ok .cv-lm-btn{margin-top:18px}'
+      + '@media (max-width:767px){.cv-lm-modal{padding:0;align-items:flex-end}.cv-lm-panneau{width:100%;max-height:92dvh;border-radius:4px 4px 0 0}.cv-lm-entete{grid-template-columns:64px minmax(0,1fr) 44px;padding:16px 8px 16px 16px}.cv-lm-entete img{width:64px}.cv-lm-form{padding:18px 16px 20px}.cv-lm-champ.demi{grid-column:span 2}.cv-lm-ok{padding:24px 16px}}'
+      + '@media (prefers-reduced-motion:reduce){.cv-lm-modal.on .cv-lm-panneau{animation:none}.cv-lm-btn,.cv-lm .cv-lm-btn{transition:none}}';
+    document.head.appendChild(s);
+  }
+  // Lecture du bloc de données : élément absent, vide ou marqué w-dyn-bind-empty par Webflow = valeur vide.
+  function lmLire(src) {
+    function el(k) { var e = $('[data-lm="' + k + '"]', src); return e && !e.classList.contains('w-dyn-bind-empty') ? e : null; }
+    function t(k) { var e = el(k); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
+    function url(k, attr) { var e = el(k), u = e ? (e.getAttribute(attr) || '').trim() : ''; return /^(https?:)?\/\/|^\/[^\/]/i.test(u) && !/\/assets\/placeholder\./.test(u) ? u : ''; }  // image vide dans Webflow : visuel de remplacement ignoré
+    var guid = t('form').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+    var libelle = t('libelle') || 'Guide pratique gratuit · PDF';
+    return {
+      libelle: libelle, titre: t('titre'), texte: t('accroche') || t('description'), args: [t('arg1'), t('arg2')],
+      form: guid ? guid[0] : '', slug: t('slug').replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop(),
+      fidu: t('fidu').toLowerCase() === 'oui', position: t('position').toLowerCase(),
+      pdf: url('pdf', 'href'), visuel: url('visuel', 'src'),
+      bouton: /check-?list/i.test(libelle) ? 'Recevoir la check-list' : 'Recevoir le guide'
+    };
+  }
+  function lmBloc(d) {
+    var b = document.createElement('div'), barres = [[92, 58], [84, 66], [76, 40]];
+    b.className = 'cv-lm'; b.setAttribute('data-cv-lm-bloc', '');
+    b.setAttribute('role', 'complementary'); b.setAttribute('aria-label', 'Guide pratique à recevoir par email');
+    b.innerHTML = '<div><div class="cv-lm-eyebrow">' + esc(d.libelle) + '</div>'
+      + (d.titre ? '<div class="cv-lm-titre">' + esc(d.titre) + '</div>' : '')
+      + (d.texte ? '<div class="cv-lm-texte">' + esc(d.texte) + '</div>' : '')
+      + '<a class="cv-lm-btn" data-cv-lm-open aria-haspopup="dialog" href="/guide/' + encodeURIComponent(d.slug) + '#recevoir-le-guide">' + esc(d.bouton)
+      + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></a></div>'
+      // Aperçu : les deux arguments du guide lisibles, puis trois lignes grisées sous un fondu.
+      + '<div class="cv-lm-doc" aria-hidden="true"><div class="cv-lm-doc-tete"><span>Extrait</span></div>'
+      + d.args.map(function (a, i) {
+        return a ? '<div class="cv-lm-ligne"><span class="cv-lm-case' + (i ? '' : ' on') + '"></span><span>' + esc(a) + '</span></div>' : '';
+      }).join('')
+      + '<div class="cv-lm-flou">' + barres.map(function (w, i) {
+        return '<div class="cv-lm-ligne' + (i === 2 ? ' fin' : '') + '"><span class="cv-lm-case"></span><span class="cv-lm-barres"><span style="width:' + w[0] + '%"></span><span style="width:' + w[1] + '%"></span></span></div>';
+      }).join('') + '</div></div>';
+    return b;
+  }
+  // Texte riche de l'article, sinon le premier texte riche de la page.
+  function lmTexte() { return $('.cv-ar-texte .w-richtext') || $('main .w-richtext') || $('.w-richtext'); }
+  // Place l'encart une fois pour toutes (aucune nouvelle tentative ensuite).
+  function lmPlace(bloc, src, position, rt) {
+    if (!rt) { src.parentNode.insertBefore(bloc, src); return; }
+    function niveau1(el) { while (el && el.parentNode !== rt) el = el.parentNode; return el; }
+    function repere(el) { return /^\[encart\]$/i.test(el.textContent.replace(/[\s ​-‍﻿]/g, '')); }
+    function titre(el) { return !!el && /^H[1-6]$/.test(el.tagName); }
+    // 1. Repère manuel : paragraphe [encart] (les éventuels suivants sont retirés), ou élément [data-cv-lm-slot].
+    var reperes = $$('p', rt).filter(repere);
+    if (reperes.length) {
+      var p = reperes[0], haut = niveau1(p);
+      if (haut === p || repere(haut)) rt.replaceChild(bloc, haut);
+      else { rt.insertBefore(bloc, haut.nextSibling); p.parentNode.removeChild(p); }  // repère imbriqué (liste, citation) : jamais d'encart dedans
+      reperes.slice(1).forEach(function (r) { if (r.parentNode) r.parentNode.removeChild(r); });
+      return;
+    }
+    var slot = $('[data-cv-lm-slot]', rt) || $('[data-cv-lm-slot]');
+    if (slot) { slot = (rt.contains(slot) && niveau1(slot)) || slot; slot.parentNode.replaceChild(bloc, slot); return; }
+    // 2. Position CMS, 3. repli « Avant le 2e intertitre ». Sans h2 : fin du texte riche.
+    var blocs = $$('*', rt).filter(function (e) { return e.parentNode === rt; });
+    var h2 = $$('h2', rt).map(niveau1), avant = null, recule = false;
+    if (!h2.length || /^fin/.test(position)) avant = null;
+    else if (/introduction/.test(position)) avant = h2[0];
+    else if (/milieu/.test(position)) {
+      // Après le bloc de premier niveau le plus proche de la moitié du texte : l'encart reste entre deux blocs (liste et tableau jamais coupés).
+      var total = 0, cumul = 0, ecart = Infinity, choix = 0;
+      var poids = blocs.map(function (e) {
+        var n = e.textContent.length;
+        $$('script,style', e).forEach(function (x) { n -= x.textContent.length; });
+        total += n; return n;
+      });
+      poids.forEach(function (n, k) { cumul += n; var e = Math.abs(cumul - total / 2); if (e < ecart) { ecart = e; choix = k; } });
+      avant = blocs[choix + 1] || null; recule = true;
+    }
+    else if (h2.length > 1) avant = h2[1];
+    else { avant = blocs[Math.ceil(blocs.length * 2 / 3)] || null; recule = true; }  // un seul h2 : avant le dernier tiers des blocs
+    // Un intertitre n'est jamais séparé du texte qu'il annonce : l'encart passe alors avant lui.
+    if (recule) while (titre(avant ? avant.previousElementSibling : rt.lastElementChild)) avant = avant ? avant.previousElementSibling : rt.lastElementChild;
+    rt.insertBefore(bloc, avant);
+  }
+  function lmPopup(d) {
+    var el = document.createElement('div'), retour = null, avantOverflow = '';
+    el.className = 'cv-lm-modal'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'cv-lm-m-titre');
+    function champ(cl, req, html) { return '<label class="cv-lm-champ' + cl + '" data-requis="' + req + '">' + html + '<span class="cv-lm-err" aria-live="polite"></span></label>'; }
+    el.innerHTML = '<div class="cv-lm-voile"></div><div class="cv-lm-panneau">'
+      + '<div class="cv-lm-entete' + (d.visuel ? '' : ' sans-visuel') + '">' + (d.visuel ? '<img src="' + esc(d.visuel) + '" alt="">' : '')
+      + '<div><div class="cv-lm-m-titre" id="cv-lm-m-titre">Recevez le guide par email</div><div class="cv-lm-m-sous">' + esc(d.titre) + '</div></div>'
+      + '<button type="button" class="cv-lm-fermer" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>'
+      + '<form class="cv-lm-form" novalidate>'
+      + champ(' demi', 'texte', '<input name="firstname" type="text" placeholder="Prénom" autocomplete="given-name" aria-label="Prénom">')
+      + champ(' demi', 'texte', '<input name="lastname" type="text" placeholder="Nom" autocomplete="family-name" aria-label="Nom">')
+      + champ('', 'email', '<input name="email" type="email" placeholder="Email professionnel" autocomplete="email" aria-label="Email professionnel">')
+      + champ('', 'texte', '<select name="typologie" required aria-label="Type de structure"><option value="">Type de structure</option>'
+        + TYPOLOGIES.map(function (t) { return '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>'; }).join('') + '</select>')
+      + (d.fidu ? '<fieldset class="cv-lm-radios" hidden><legend>Êtes-vous fiduciaire ?</legend>' + fiduRadios() + '</fieldset>' : '')
+      + '<input type="hidden" name="last_source" value="last_source_whitepappers">'
+      + '<button type="submit" class="cv-lm-btn cv-lm-envoyer">' + esc(d.bouton) + '</button>'
+      + '<div class="cv-lm-erreur-envoi" role="alert"></div>'
+      + '<div class="cv-lm-rgpd">Vos données sont utilisées uniquement pour vous envoyer ce guide et nos contenus. Désinscription en un clic.</div>'
+      + '</form><div class="cv-lm-ok" hidden><div class="cv-lm-ok-titre" role="status" tabindex="-1">Votre guide est en route.</div>'
+      + '<div class="cv-lm-ok-texte">Il arrive dans votre boîte de réception dans quelques instants. Pensez à vérifier vos courriers indésirables.</div>'
+      + (d.pdf ? '<a class="cv-lm-btn" target="_blank" rel="noopener" href="' + esc(d.pdf) + '">Télécharger dès maintenant</a>' : '') + '</div></div>';
+    document.body.appendChild(el);
+    var form = $('form', el), ok = $('.cv-lm-ok', el), envoi = $('.cv-lm-envoyer', el), errEnvoi = $('.cv-lm-erreur-envoi', el);
+    var typo = $('select', el), fs = $('.cv-lm-radios', el);
+    // Question fiduciaire (facultative) : seulement pour les structures de FIDU_TYPES.
+    if (fs) typo.addEventListener('change', function () {
+      var on = fiduPosee(typo); fs.hidden = !on;
+      if (!on) $$('input', fs).forEach(function (i) { i.checked = false; });
+    });
+    function focusables() { return $$('button,a[href],input:not([type=hidden]),select', el).filter(function (n) { return n.offsetParent !== null && !n.disabled; }); }
+    function clavier(e) {
+      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); fermer(); return; }
+      if (e.key !== 'Tab') return;
+      var f = focusables(), a = document.activeElement;
+      if (!f.length) { e.preventDefault(); return; }
+      if (!el.contains(a)) { e.preventDefault(); f[0].focus(); }
+      else if (e.shiftKey && (a === f[0] || f.indexOf(a) < 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+    function fermer() {
+      if (!el.classList.contains('on')) return;
+      el.classList.remove('on'); document.documentElement.style.overflow = avantOverflow;
+      document.removeEventListener('keydown', clavier);
+      if (retour) { try { retour.focus({ preventScroll: true }); } catch (err) { retour.focus(); } retour = null; }
+    }
+    function ouvrir(depuis) {
+      if (el.classList.contains('on')) return;
+      retour = depuis || null;
+      avantOverflow = document.documentElement.style.overflow;
+      el.classList.add('on'); document.documentElement.style.overflow = 'hidden';
+      document.addEventListener('keydown', clavier);
+      var f = form.hidden ? $('.cv-lm-fermer', el) : $('input', form);
+      if (f) f.focus();
+    }
+    $('.cv-lm-voile', el).addEventListener('click', fermer);
+    $('.cv-lm-fermer', el).addEventListener('click', fermer);
+    function valide(ch) { return hsMessage(ch.getAttribute('data-requis'), $('input,select', ch).value.trim()); }
+    function marquer(ch, m) {
+      $('.cv-lm-err', ch).textContent = m; ch.classList.toggle('cv-lm-invalide', !!m);
+      $('input,select', ch).setAttribute('aria-invalid', m ? 'true' : 'false');
+    }
+    $$('[data-requis]', form).forEach(function (ch) {
+      ['input', 'change'].forEach(function (ev) { ch.addEventListener(ev, function () { if (ch.classList.contains('cv-lm-invalide')) marquer(ch, valide(ch)); }); });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (envoi.disabled) return;
+      var premier = null;
+      $$('[data-requis]', form).forEach(function (ch) { var m = valide(ch); marquer(ch, m); if (m && !premier) premier = ch; });
+      if (premier) { $('input,select', premier).focus(); return; }
+      envoi.disabled = true; envoi.setAttribute('aria-busy', 'true'); txt(errEnvoi, '');
+      hsEnvoi(d.form, hsChamps(form))
+        .then(function () {
+          form.hidden = true; ok.hidden = false; $('.cv-lm-ok-titre', ok).focus();
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ event: 'lead_magnet_submit', lead_magnet: d.slug });
+        })
+        .catch(function () { txt(errEnvoi, HS_ECHEC); })
+        .then(function () { envoi.disabled = false; envoi.removeAttribute('aria-busy'); });
+    });
+    return ouvrir;
+  }
+  function leadMagnet() {
+    var src = anims('lead-magnet')[0];
+    if (!src) return;
+    // Ancien encart codé en dur dans l'article : il garde la main (son script gère déjà sa popup et les liens), pas de second encart.
+    if ($('.cv-lm[data-cv-lm]')) return;
+    var d = lmLire(src);
+    if (!d.slug || !d.form) return;
+    lmCss();
+    var rt = lmTexte(), bloc = lmBloc(d), ouvrir = null;
+    lmPlace(bloc, src, d.position, rt);
+    // Bouton de l'encart et liens de l'article vers la page du guide : popup au clic simple, lien natif sinon.
+    var cible = '/guide/' + d.slug.toLowerCase(), liens = [$('[data-cv-lm-open]', bloc)];
+    if (rt) $$('a[href]', rt).forEach(function (a) {
+      var chemin = '';
+      try { chemin = decodeURIComponent(a.pathname || '').replace(/\/+$/, '').toLowerCase(); } catch (err) { /* lien mal encodé : ignoré */ }
+      if (liens.indexOf(a) < 0 && chemin.slice(-cible.length) === cible) liens.push(a);
+    });
+    liens.forEach(function (a) {
+      a.setAttribute('aria-haspopup', 'dialog');
+      a.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+        e.preventDefault();
+        if (!ouvrir) ouvrir = lmPopup(d);
+        ouvrir(a);
+      });
+    });
   }
 
   /* Aperçu de l'extrait (modèle de guide) : un clic sur [data-cv-extrait] ouvre une popup qui affiche l'extrait sur la page.
@@ -3381,6 +3677,6 @@
       if (i.matches('.cv-hd-offre-img,.cv-hd-mob-img,.cv-lc-logo,.cv-sv-logo,.cv-pt-logo,.cv-lc-fn-lg,.cv-of-tab-logo')) i.loading = 'eager';
     });
   }
-  function init() { enFixe(); cnLiens(); logosDirects(); siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); cnSecu(); dates(); article(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
+  function init() { enFixe(); cnLiens(); logosDirects(); siteHeader(); rdvPopup(); rotator(); offres(); chiffres(); technologie(); temoinsHome(); lpCompte(); course(); etapes(); transfert(); tarif(); coutCompare(); faqLp(); svHero(); svNav(); svRmo(); svGex(); svPortal(); svDevis(); cnHero(); cnFunnel(); cnSteps(); cnFin(); cnSecu(); dates(); article(); leadMagnet(); guide(); guides(); blog(); reveal(); marquee(); faq(); rdv(); comparateur(); process(); depot(); temoignages(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
