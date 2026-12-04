@@ -2009,7 +2009,7 @@
     'Voir le détail des étapes': 'See the steps in detail', 'Masquer le détail des étapes': 'Hide the steps',
     'Procédure collective · * moyennes constatées': 'Insolvency proceedings · * observed averages',
     'Étape précédente': 'Previous step', 'Covalt (agent de contrôle)': 'Covalt (control agent)', 'Étape suivante': 'Next step',
-    'Touchez une ligne pour afficher le détail.': 'Tap a row to see the details.', 'Estimation pour': 'Estimate for', 'FIDUCIE-SÛRETÉ': 'SECURITY TRUST'
+    'Touchez une ligne pour afficher le détail.': 'Tap a row to see the details.', 'Estimation pour': 'Estimate for', 'Sur devis': 'On request', 'FIDUCIE-SÛRETÉ': 'SECURITY TRUST'
   };
   function MOBILE() { return !!(window.matchMedia && matchMedia('(max-width:767px)').matches); }
   function lpT(s) { return enCours() && LP_EN[s] ? LP_EN[s] : s; }
@@ -2370,10 +2370,11 @@
     });
   }
 
-  var AG_TIERS = [[500e3, 1500], [750e3, 2000], [1e6, 2500], [2e6, 3000], [5e6, 3500], [10e6, 4000]];
+  // Grille tarifaire (offre de base, tarif annuel le plus bas). Agency : sur devis à partir de 20 M€ (null).
+  var AG_TIERS = [[750e3, 2500], [2e6, 3000], [5e6, 4000], [10e6, 5000]];
   var FI_TIERS = [[600e3, 8000], [800e3, 9000], [1e6, 10000], [2e6, 12000], [5e6, 14000], [10e6, 16000]];
-  function prixAgency(m) { for (var i = 0; i < AG_TIERS.length; i++) if (m < AG_TIERS[i][0]) return AG_TIERS[i][1]; return Math.max(m * 0.00004, 5000); }
-  function prixFiducie(m) { for (var i = 0; i < FI_TIERS.length; i++) if (m < FI_TIERS[i][0]) return FI_TIERS[i][1]; return m < 20e6 ? Math.max(m * 0.001, 17500) : m * 0.001; }
+  function prixAgency(m) { for (var i = 0; i < AG_TIERS.length; i++) if (m < AG_TIERS[i][0]) return AG_TIERS[i][1]; return m < 20e6 ? Math.max(m * 0.0005, 6000) : null; }
+  function prixFiducie(m) { for (var i = 0; i < FI_TIERS.length; i++) if (m < FI_TIERS[i][0]) return FI_TIERS[i][1]; return m < 20e6 ? Math.max(m * 0.001, 17000) : m * 0.001; }
   function montantLbl(m) {
     if (enCours()) return m >= 1e6 ? '€' + (Math.round(m / 1e5) / 10).toLocaleString('en-GB') + 'M' : '€' + Math.round(m / 1e3) + 'k';
     return m >= 1e6 ? (Math.round(m / 1e5) / 10).toLocaleString('fr-FR') + ' M€' : Math.round(m / 1e3) + ' k€';
@@ -2415,7 +2416,12 @@
         if (inp && !edit) inp.value = amt ? lpNum(amt) : '';
         if (wrap) wrap.classList.toggle('cv-px-vide', !amt);
         presets.forEach(function (b) { b.classList.toggle('cv-px-p-on', +b.getAttribute('data-cv-px-p') === amt); });
-        outA.forEach(function (o) { txt(o, amt ? lpEur(prixAgency(amt)) : '—'); });
+        var pa = amt ? prixAgency(amt) : 0, devis = !!amt && pa === null;
+        outA.forEach(function (o) {
+          txt(o, !amt ? '—' : devis ? lpT('Sur devis') : lpEur(pa));
+          var c = o.closest('.cv-px-hc') || o.parentNode.parentNode;
+          $$('.cv-px-from,.cv-px-ht', c).forEach(function (x) { x.style.visibility = devis ? 'hidden' : ''; });
+        });
         outF.forEach(function (o) { txt(o, amt ? lpEur(prixFiducie(amt)) : '—'); });
         outM.forEach(function (o) { txt(o, amt ? montantLbl(amt) : '—'); });
       }
