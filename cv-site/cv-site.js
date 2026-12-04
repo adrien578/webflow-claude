@@ -994,6 +994,8 @@
   function leadMagnet() {
     var src = anims('lead-magnet')[0];
     if (!src) return;
+    // Switch « Lead magnet - afficher » désactivé : Webflow garde le bloc dans la page avec la classe w-condition-invisible.
+    if (src.classList.contains('w-condition-invisible')) return;
     // Ancien encart codé en dur dans l'article : il garde la main (son script gère déjà sa popup et les liens), pas de second encart.
     if ($('.cv-lm[data-cv-lm]')) return;
     var d = lmLire(src);
